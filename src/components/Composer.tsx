@@ -26,7 +26,7 @@ const saveDraft = (d: Draft | null) => {
 };
 
 /**
- * Admin uchun yozish oynasi (editorial): format → mavzu → muqova → sarlavha → bloklar.
+ * Admin uchun yozish oynasi (editorial): format → mavzu → muqova (majburiy) → sarlavha → bloklar.
  * Qoralama avtomatik saqlanadi, nashrdan oldin o‘quvchi ko‘rinishida ko‘rib chiqiladi.
  * Matn eski alifboda yozilsa, yangisiga (kanonik) avtomatik o‘giriladi.
  */
@@ -64,7 +64,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const [saved, setSaved] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
-  // ---- Muqova rasm ----
+  // ---- Muqova rasm (fikr uchun majburiy, 2:3) ----
   const [image, setImage] = useState<string | null>(edit?.kind === "thought" ? edit.image_url ?? null : null);
   const [imgFile, setImgFile] = useState<File | null>(null);
   const [imgError, setImgError] = useState("");
@@ -96,11 +96,16 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const minChars = format === "quick" ? 10 : 20;
   const contentOk = writtenBody.trim().length >= minChars;
   const valid = kind === "thought" ? title.trim().length >= 3 && contentOk : cardMode ? cardsOk(cv) : body.trim().length >= 5 || hasVideo;
-  const validAll = valid && topic.trim().length >= 2;
-  const missing = [topic.trim().length < 2 && "mavzu", kind === "thought" && title.trim().length < 3 && "sarlavha", (kind === "thought" ? !contentOk : !valid) && "matn"].filter(Boolean) as string[];
+  const validAll = valid && topic.trim().length >= 2 && (kind !== "thought" || !!cover);
+  const missing = [
+    topic.trim().length < 2 && "mavzu",
+    kind === "thought" && !cover && "muqova",
+    kind === "thought" && title.trim().length < 3 && "sarlavha",
+    (kind === "thought" ? !contentOk : !valid) && "matn",
+  ].filter(Boolean) as string[];
   const changed = !already && kind === "short" && !cardMode && conv(body) !== body;
 
-  // ---- Qoralama: faqat yangi fikr uchun ----
+  // ---- Qoralama: faqat yangi fikr uchun (rasm faylini saqlab bo‘lmaydi) ----
   useEffect(() => {
     if (edit || kind !== "thought") return;
     const t = window.setTimeout(() => {
@@ -228,22 +233,22 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
               <input value={topic} onChange={(e) => { setTopic(e.target.value); }} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu (masalan: Sport)")} className={field} />
             </div>
 
-            {/* Muqova */}
+            {/* Muqova (majburiy) */}
             {kind === "thought" && (
               <div>
                 <input ref={imgPicker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={u("Rasm tanlash")}
                   onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} />
                 {cover ? (
-                  <div className="relative overflow-hidden rounded-2xl">
-                    <img src={cover} alt="" className="h-40 w-full object-cover" />
-                    <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/60 to-transparent p-2">
+                  <div className="relative mx-auto w-40 overflow-hidden rounded-2xl">
+                    <img src={cover} alt="" className="aspect-[2/3] w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/70 to-transparent p-2">
                       <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => imgPicker.current?.click()}>{u("Rasmni almashtirish")}</button>
                       <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => { setImgFile(null); setImage(null); }}>{u("Olib tashlash")}</button>
                     </div>
                   </div>
                 ) : (
-                  <button className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-muted" onClick={() => imgPicker.current?.click()}>
-                    <ImagePlus size={18} /> {u("Rasm tanlash")} · <span className="font-normal">{u("ixtiyoriy")}</span>
+                  <button className="flex min-h-[72px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-muted" onClick={() => imgPicker.current?.click()}>
+                    <ImagePlus size={18} /> {u("Muqova tanlash")} · <span className="font-normal">2:3, {u("majburiy")}</span>
                   </button>
                 )}
                 {imgError && <p role="alert" className="mt-1 text-[13px] text-clay">{u(imgError)}</p>}
@@ -262,7 +267,6 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
                 <button className={chip(classic)} aria-pressed={classic} onClick={() => setClassic(true)}>{u("Matn / video")}</button>
               </div>
             )}
-
 
             {kind === "thought" && <EditorialBlockEditor blocks={blocks} onChange={setBlocks} u={u} />}
             {cardMode && (
