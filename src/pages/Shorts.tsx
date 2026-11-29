@@ -8,10 +8,10 @@ import { share } from "../lib/tg";
 import { useApp } from "../store";
 
 const TONE = {
-  sand: "bg-gradient-to-b from-[#3a46a8] to-[#141b52] text-white",
-  sage: "bg-gradient-to-b from-[#11877c] to-[#0b2c3b] text-white",
-  ink: "bg-gradient-to-b from-[#1a2158] to-[#070a1f] text-white",
-  clay: "bg-gradient-to-b from-[#ffc27a] via-[#f0867a] to-[#7a3f8f] text-[#1b1038]",
+  sand: "bg-[#35352f] text-[#f6f3eb]",
+  sage: "bg-[#596354] text-[#f5f3eb]",
+  ink: "bg-[#292b2a] text-[#f4f1e8]",
+  clay: "bg-[#ded3bf] text-[#302d26]",
 } as const;
 
 /** Tugmalar fonining rangi: matn rangidan olinadi, shuning uchun ham yorug‘, ham qorong‘i kartada ko‘rinadi. */
