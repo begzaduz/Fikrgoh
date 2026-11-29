@@ -33,12 +33,14 @@ type Store = {
   /** Baza matni: KANONIK (yangi) alifboda saqlanadi, kerak bo‘lsa eskiga o‘giriladi. */
   c: (canonical: string) => string;
   thoughts: api.Thought[];
+  /** Eng ko‘p o‘qilgan fikrlar (oxirgi 30 kun). 0012 bo‘lmasa bo‘sh. */
+  top: api.Thought[];
   shorts: api.Short[];
   stats: api.Stats | null;
   statsError: string;
   reloadStats: () => void;
   history: api.HistoryItem[];
-  /** Boshqa sahifadan ("Saqlanganlar", markaziy tugma) fikrni ochish so‘rovi: Bosh sahifa o‘qib, tozalaydi. */
+  /** Boshqa sahifadan ("Saqlanganlar") fikrni ochish so‘rovi: Bosh sahifa o‘qib, tozalaydi. */
   pendingOpen: number | null;
   requestOpen: (id: number) => void;
   clearOpen: () => void;
@@ -66,6 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [profile, setProfile] = useState<api.Profile | null>(null);
   const [thoughts, setThoughts] = useState<api.Thought[]>([]);
+  const [top, setTop] = useState<api.Thought[]>([]);
   const [shorts, setShorts] = useState<api.Short[]>([]);
   const [stats, setStats] = useState<api.Stats | null>(null);
   const [statsError, setStatsError] = useState("");
@@ -116,13 +119,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setLoginError(l.error ?? "");
         return setStatus("guest");
       }
-      const [p, f, s, st, h] = await Promise.allSettled([api.getProfile(), api.getFeed(), api.getShorts(), api.getStats(), api.getHistory()]);
+      const [p, f, s, st, h, tp] = await Promise.allSettled([api.getProfile(), api.getFeed(), api.getShorts(), api.getStats(), api.getHistory(), api.getTop()]);
       if (p.status === "fulfilled") setProfile(p.value);
       if (f.status === "fulfilled") { setThoughts(f.value); setHasMore(f.value.length >= api.PAGE); }
       if (s.status === "fulfilled") setShorts(s.value);
       if (st.status === "fulfilled") setStats(st.value);
       else setStatsError(st.reason instanceof Error ? st.reason.message : "noma’lum xato");
       if (h.status === "fulfilled") setHistory(h.value);
+      if (tp.status === "fulfilled") setTop(tp.value);
       setStatus("ready");
     })();
   }, []);
@@ -153,9 +157,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const patch = (x: api.Thought) => (kind === "like" ? { ...x, liked: on, likes: x.likes + (on ? 1 : -1) } : { ...x, saved: on });
     haptic.tap();
     setThoughts((v) => v.map((x) => (x.id === t.id ? patch(x) : x)));
+    setTop((v) => v.map((x) => (x.id === t.id ? patch(x) : x)));
     api.setReaction(t.id, kind, on)
       .catch(() => {
         setThoughts((v) => v.map((x) => (x.id === t.id ? t : x)));
+        setTop((v) => v.map((x) => (x.id === t.id ? t : x)));
         haptic.err();
         flash("Amal bajarilmadi");
       });
@@ -198,6 +204,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         feedSeq.current++;
         setThoughts(rows);
         setHasMore(rows.length >= api.PAGE);
+        void api.getTop().then(setTop);
       } else {
         const body = { category: p.category, quote: p.quote, tone: p.tone, video_url: p.videoUrl, cards: p.cards?.length ? p.cards : null, header: p.header ?? null, source_title: p.source_title ?? null, source_author: p.source_author ?? null, source_url: p.source_url ?? null };
         if (p.id) await api.updateShort(p.id, body);
@@ -225,6 +232,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         void api.removeVideo(oldThought?.image_url ?? null);
         (oldThought?.blocks ?? []).filter((b) => b.type === "image" && b.url).forEach((b) => void api.removeVideo(b.url!));
         setThoughts((v) => v.filter((x) => x.id !== id));
+        setTop((v) => v.filter((x) => x.id !== id));
       } else {
         const old = shorts.find((x) => x.id === id);
         await api.deleteShort(id);
@@ -240,9 +248,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const value = useMemo<Store>(
-    () => ({ status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, shorts, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, loadMore, react, reactShort, changeAlphabet, canWrite, publish, remove, composer, setComposer }),
+    () => ({ status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, top, shorts, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, loadMore, react, reactShort, changeAlphabet, canWrite, publish, remove, composer, setComposer }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, shorts, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, canWrite, composer],
+    [status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, top, shorts, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, canWrite, composer],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
