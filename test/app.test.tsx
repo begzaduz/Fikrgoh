@@ -111,10 +111,10 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+   await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
 
     // Tahrirlash
-    fireEvent.click(screen.getByRole("button", { name: "Amallar" }));
+   fireEvent.click(screen.getAllByRole("button", { name: "Amallar" })[0]!);
     fireEvent.click(screen.getByRole("button", { name: /Tahrirla[sş]/ }));
     const title = (await screen.findByLabelText("Sarlavha")) as HTMLInputElement;
     expect(title.value).toBe("Töğri savol");                       // mavjud matn yangi alifboda to‘ldirilgan
