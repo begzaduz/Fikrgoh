@@ -1,25 +1,47 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { CompactRow, CoverCard, Hero, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
-import { CATEGORY_LABEL, catLabel, ThoughtCard } from "../components/ThoughtCard";
-import { getFeed, type Category, type Thought } from "../lib/api";
+import { getFeed, type Thought } from "../lib/api";
 import { tg } from "../lib/tg";
 import { useApp } from "../store";
 
-type Filter = "all" | Category;
+/** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi, tablar almashganda o‘zgarmaydi (qayta ochilganda yangisi). */
+let heroId: number | null = null;
 
 export function Home() {
-  const { thoughts, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, u, c } = useApp();
+  const { thoughts, top, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, history, u } = useApp();
   const [openId, setOpenId] = useState<number | null>(null);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [searchOn, setSearchOn] = useState(false);
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Thought[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const seq = useRef(0);
   const term = q.trim();
+  const searching = term.length >= 2;
   const open = thoughts.find((t) => t.id === openId) ?? null;
 
-  // Qidiruv shu sahifaning o‘zida: yozganingiz sari natijalar lentaning o‘rnida chiqadi.
+  // Faqat muqovasi bor fikrlar bosh sahifada chiqadi.
+  const covered = useMemo(() => thoughts.filter((t) => t.image_url), [thoughts]);
+
+  const hero = useMemo(() => {
+    const cur = covered.find((t) => t.id === heroId);
+    if (cur) return cur;
+    if (!covered.length) return null;
+    const read = new Set(history.map((h) => h.thought_id));
+    const fresh = covered.filter((t) => !read.has(t.id));
+    const pool = fresh.length ? fresh : covered;
+    const pick = pool[Math.floor(Math.random() * pool.length)]!;
+    heroId = pick.id;
+    return pick;
+  }, [covered, history]);
+
+  const popular = useMemo(() => (top.length ? top : [...covered].sort((a, b) => b.likes - a.likes).slice(0, 10)), [top, covered]);
+  const newest = useMemo(() => covered.slice(0, 10), [covered]);
+  const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
+  const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
+
+  // Qidiruv: yozganingiz sari natijalar chiqadi.
   useEffect(() => {
     const id = ++seq.current;
     if (term.length < 2) { setRows([]); setState("idle"); return; }
@@ -33,9 +55,8 @@ export function Home() {
   }, [term]);
 
   const pick = (t: Thought) => { injectThought(t); setOpenId(t.id); };
-  const searching = term.length >= 2;
 
-  // Boshqa sahifadan so‘ralgan fikrni ochish (Saqlanganlar, markaziy tugma).
+  // Boshqa sahifadan so‘ralgan fikrni ochish (Saqlanganlar).
   useEffect(() => {
     if (pendingOpen !== null) { setOpenId(pendingOpen); clearOpen(); }
   }, [pendingOpen, clearOpen]);
@@ -55,51 +76,73 @@ export function Home() {
 
   if (open) return <Reader t={open} onClose={() => setOpenId(null)} />;
 
-  // Asosiy yo‘nalishlar + lentada uchragan boshqa mavzular.
-  const cats = [...Object.keys(CATEGORY_LABEL), ...Array.from(new Set(thoughts.map((t) => t.category))).filter((k) => !(k in CATEGORY_LABEL))];
-  const list = filter === "all" ? thoughts : thoughts.filter((t) => t.category === filter);
-  const chip = (on: boolean) => `shrink-0 rounded-full px-4 min-h-[42px] text-[14px] font-semibold ${on ? "bg-clay text-onclay" : "glass text-ink"}`;
+  const closeSearch = () => { setQ(""); setSearchOn(false); };
 
   return (
-    <div className="px-5 pb-8 pt-2">
-      {!searching && (
-        <div className="no-scrollbar -mx-5 mt-2 flex gap-2 overflow-x-auto px-5" role="group" aria-label={u("Yo‘nalish")}>
-          <button className={chip(filter === "all")} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>{u("Hammasi")}</button>
-          {cats.map((k) => (
-            <button key={k} className={chip(filter === k)} aria-pressed={filter === k} onClick={() => setFilter(k)}>{catLabel(k, u, c)}</button>
-          ))}
-        </div>
-      )}
-
-      <label className="glass mt-4 flex h-[52px] items-center gap-3 rounded-full pl-5 pr-2 focus-within:border-clay">
-        <Search size={19} className="shrink-0 text-muted" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={u("Fikrlardan qidirish")} aria-label={u("Qidirish")}
-          enterKeyHint="search" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-muted focus-visible:outline-none" />
-        {q && (
-          <button onClick={() => setQ("")} aria-label={u("Tozalash")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted"><X size={18} /></button>
+    <div className="pb-8 pt-1">
+      <div className="px-5">
+        {searchOn ? (
+          <label className="glass flex h-[52px] items-center gap-3 rounded-full pl-5 pr-2 focus-within:border-clay">
+            <Search size={19} className="shrink-0 text-muted" aria-hidden="true" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={u("Fikrlardan qidirish")} aria-label={u("Qidirish")}
+              enterKeyHint="search" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-muted focus-visible:outline-none" />
+            <button onClick={closeSearch} aria-label={u("Yopish")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted"><X size={18} /></button>
+          </label>
+        ) : (
+          <div className="flex justify-end">
+            <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
+          </div>
         )}
-      </label>
+      </div>
 
       {searching ? (
-        <>
-          {state === "loading" && [0, 1].map((i) => <div key={i} className="glass mt-3 h-[92px] animate-pulse rounded-[22px]" />)}
-          {state === "error" && <p className="mt-8 text-center text-[15px] text-muted">{u("Qidirib bo‘lmadi. Internetni tekshiring.")}</p>}
-          {state === "done" && rows.length === 0 && <p className="mt-8 text-center text-[15px] text-muted">{u("Hech narsa topilmadi.")}</p>}
-          {state === "done" && rows.map((t) => (
-            <button key={t.id} onClick={() => pick(t)} className="glass mt-3 block w-full rounded-[22px] p-4 text-left">
-              <span className="text-[12px] font-semibold text-clay">{catLabel(t.category, u, c)}</span>
-              <span className="mt-1.5 block text-[18px] font-semibold leading-[1.25]">{c(t.title)}</span>
-              <span className="mt-1.5 line-clamp-2 block font-serif text-[16px] leading-snug text-muted">{c(t.body).split("\n\n")[0]}</span>
-            </button>
-          ))}
-        </>
+        <div className="mt-4 grid gap-2.5 px-5">
+          {state === "loading" && [0, 1].map((i) => <div key={i} className="glass h-[88px] animate-pulse rounded-[20px]" />)}
+          {state === "error" && <p className="mt-6 text-center text-[15px] text-muted">{u("Qidirib bo‘lmadi. Internetni tekshiring.")}</p>}
+          {state === "done" && rows.length === 0 && <p className="mt-6 text-center text-[15px] text-muted">{u("Hech narsa topilmadi.")}</p>}
+          {state === "done" && rows.map((t) => <CompactRow key={t.id} t={t} onOpen={() => pick(t)} />)}
+        </div>
       ) : (
         <>
-          <h2 className="mt-7 text-[18px] font-semibold">{u("Yangi fikrlar")}</h2>
-          {list.length === 0 && <p className="mt-4 text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
-          {list.map((t) => <ThoughtCard key={t.id} t={t} onOpen={() => setOpenId(t.id)} />)}
-          {hasMore && (
-            <button className="glass mx-auto mt-5 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
+          {hero
+            ? <Hero t={hero} onOpen={() => pick(hero)} />
+            : <p className="mt-10 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
+
+          {popular.length > 0 && (
+            <Shelf title={u("Eng ko‘p o‘qilgan")}>
+              {popular.map((t, i) => <CoverCard key={t.id} t={t} rank={i + 1} className="w-[148px]" onOpen={() => pick(t)} />)}
+            </Shelf>
+          )}
+
+          {newest.length > 0 && (
+            <Shelf title={u("Yangi qo‘shilgan")}>
+              {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
+            </Shelf>
+          )}
+
+          {quick.length > 0 && (
+            <section className="mt-9 px-5" aria-label={u("3 daqiqada o‘qing")}>
+              <h2 className="text-[18px] font-semibold">{u("3 daqiqada o‘qing")}</h2>
+              <div className="mt-3 grid gap-2.5">{quick.map((t) => <CompactRow key={t.id} t={t} onOpen={() => pick(t)} />)}</div>
+            </section>
+          )}
+
+          {saved.length > 0 && (
+            <Shelf title={u("Siz saqlaganlar")}>
+              {saved.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
+            </Shelf>
+          )}
+
+          {covered.length > 0 && (
+            <section className="mt-9 px-5" aria-label={u("Hammasi")}>
+              <h2 className="text-[18px] font-semibold">{u("Hammasi")}</h2>
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
+                {covered.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+              </div>
+              {hasMore && (
+                <button className="glass mx-auto mt-6 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
+              )}
+            </section>
           )}
         </>
       )}
