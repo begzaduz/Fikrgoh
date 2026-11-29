@@ -139,6 +139,7 @@ describe("Fikrnoma", () => {
     await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.click(await screen.findByRole("button", { name: "Short" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Matn \/ video/ }));
 
     const input = screen.getByLabelText(/Video tanla[sş]/) as HTMLInputElement;
     const big = new File(["x"], "katta.mp4", { type: "video/mp4" });
@@ -176,6 +177,7 @@ describe("Fikrnoma", () => {
     await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.click(await screen.findByRole("button", { name: "Short" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Matn \/ video/ }));
     return screen.getByLabelText(/Video tanla[sş]/) as HTMLInputElement;
   };
 
@@ -277,6 +279,53 @@ describe("Fikrnoma", () => {
     expect(open).toHaveBeenCalledTimes(1);
     expect(String(open.mock.calls[0][0])).toContain("https://t.me/share/url?url=");
     expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain("t.me/fikrnomabot");
+  });
+
+  it("admin karta formatidagi short joylaydi (eski alifbo yangiga o‘giriladi)", async () => {
+    const { AppProvider } = await import("../src/store");
+    const { default: App } = await import("../src/App");
+    await boot(<AppProvider><App /></AppProvider>);
+    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Short" }));
+    fireEvent.change(await screen.findByLabelText("Mavzu"), { target: { value: "Sport" } });
+    fireEvent.change(screen.getByLabelText("Karta 1"), { target: { value: "Shoshilinch fikr: birinchi karta." } });
+    fireEvent.change(screen.getByLabelText("Karta 2"), { target: { value: "Ikkinchi karta, to‘g‘ri." } });
+    fireEvent.change(screen.getByLabelText(/^Manba$/), { target: { value: "Charx kitobi" } });
+    fireEvent.change(screen.getByLabelText("Havola"), { target: { value: "javascript:alert(1)" } });
+    const n = writes.length;
+    fireEvent.click(screen.getByRole("button", { name: /Joyla[sş]/ }));
+    await waitFor(() => expect(writes.slice(n).some((w) => w.url.startsWith("POST") && w.url.includes("/rest/v1/shorts"))).toBe(true));
+    const w = writes.slice(n).find((x) => x.url.includes("/rest/v1/shorts"))!;
+    expect(w.body.cards).toEqual(["Şoşilinç fikr: birinçi karta.", "Ikkinçi karta, töğri."]);
+    expect(w.body.source_title).toBe("Çarx kitobi");
+    expect(w.body.source_url).toBeNull(); // faqat http(s) havola saqlanadi
+    expect(w.body.slides).toBeUndefined();
+  });
+
+  it("Shorts: karta bosilganda keyingisi ochiladi, oxirida manba", async () => {
+    const orig = window.fetch;
+    const base = orig as any;
+    window.fetch = vi.fn(async (input: any, init?: any) => {
+      const url = String(input?.url ?? input);
+      if (url.includes("/rest/v1/shorts")) return json([{ id: 7, category: "fikr", quote: "Bir", tone: "sand", cards: ["Bir", "Ikki"], header: "Fikr", source_title: "Kitob nomi", source_author: "Muallif", source_url: "https://example.com" }]);
+      return base(input, init);
+    }) as any;
+    try {
+      const { AppProvider } = await import("../src/store");
+      const { default: App } = await import("../src/App");
+      await boot(<AppProvider><App /></AppProvider>);
+      await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+      fireEvent.click(screen.getByRole("button", { name: "Shorts" }));
+      expect(await screen.findByText("1 / 3")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Keyingi karta" }));
+      expect(await screen.findByText("2 / 3")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Keyingi karta" }));
+      expect(await screen.findByText("3 / 3")).toBeTruthy();
+      expect(screen.getByRole("link", { name: /O[çc]i[sş]/ }).getAttribute("href")).toBe("https://example.com");
+      fireEvent.click(screen.getByRole("button", { name: "Karta 1" })); // yupqa chiziqni bosish — orqaga qaytish
+      expect(await screen.findByText("1 / 3")).toBeTruthy();
+    } finally { window.fetch = orig; }
   });
 
   it("kirish ekrani: faqat logo (matn va tugmasiz), ma'lumot yuklangach o'zi ochiladi", async () => {

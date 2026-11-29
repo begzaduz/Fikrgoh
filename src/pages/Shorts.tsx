@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Heart, Send, Volume2, VolumeX } from "lucide-react";
 import { AdminMenu } from "../components/AdminMenu";
+import { CardStack } from "../components/CardStack";
 import { catLabel } from "../components/ThoughtCard";
-import { SlideDeck } from "../components/SlideCanvas";
 import { proxied, type Short } from "../lib/api";
 import { share } from "../lib/tg";
 import { useApp } from "../store";
@@ -16,7 +16,6 @@ const TONE = {
 
 /** Tugmalar fonining rangi: matn rangidan olinadi, shuning uchun ham yorug‘, ham qorong‘i kartada ko‘rinadi. */
 const soft = { background: "color-mix(in srgb, currentColor 16%, transparent)" } as const;
-
 const strong = { background: "color-mix(in srgb, currentColor 32%, transparent)" } as const;
 
 function ShortCard({ s }: { s: Short }) {
@@ -51,15 +50,13 @@ function ShortCard({ s }: { s: Short }) {
     if (visible.current) tryPlay(v);
   }, [src, muted]);
 
-  const hasSlides = !!s.slides?.length;
-  const hasVideo = !hasSlides && !!s.video_url && !failed;
+  const hasCards = !!s.cards?.length;
+  const hasVideo = !hasCards && !!s.video_url && !failed;
   const btn = "flex h-12 w-12 items-center justify-center rounded-full bg-white/15";
-  const soft2 = hasSlides ? { background: "rgba(0,0,0,.4)" } : soft;
-  const strong2 = hasSlides ? { background: "rgba(0,0,0,.65)" } : strong;
   const label = (cat: string) => catLabel(cat, u, c);
   return (
-    <section ref={box} className={`relative flex h-full snap-start flex-col px-6 pb-8 pt-6 ${hasSlides ? "bg-black text-white" : hasVideo ? "bg-black text-white" : TONE[s.tone]}`}>
-      {hasSlides && <SlideDeck slides={s.slides!} c={c} />}
+    <section ref={box} className={`relative flex h-full snap-start flex-col px-6 pb-8 pt-6 ${hasVideo ? "bg-black text-white" : TONE[s.tone]}`}>
+      {hasCards && <CardStack s={s} />}
       {hasVideo && (
         <>
           <video ref={vid} src={src} muted={muted} loop playsInline preload="metadata" onError={(e) => { if (direct || src === s.video_url) { setErrCode(e.currentTarget.error?.code ?? null); setFailed(true); } else setDirect(true); }} className="absolute inset-0 h-full w-full object-cover" />
@@ -67,21 +64,21 @@ function ShortCard({ s }: { s: Short }) {
         </>
       )}
       <span className="relative text-[12px] font-semibold uppercase tracking-[0.16em] opacity-85">{label(s.category)}</span>
-      {s.video_url && failed && <p className="relative mt-2 text-[12px] opacity-80">{u("Video ochilmadi.")}{errCode === 4 ? ` ${u("Format qo‘llab-quvvatlanmaydi (MP4, H.264 kerak).")}` : ""}</p>}
+      {s.video_url && failed && !hasCards && <p className="relative mt-2 text-[12px] opacity-80">{u("Video ochilmadi.")}{errCode === 4 ? ` ${u("Format qo‘llab-quvvatlanmaydi (MP4, H.264 kerak).")}` : ""}</p>}
 
       {/* Matnli kartada matn o‘rtada, videoda pastda (o‘ng tomonda tugmalar uchun joy qoldiriladi). */}
       <div className={`relative flex flex-1 pr-16 ${hasVideo ? "items-end" : "items-center"}`}>
-        {!hasSlides && s.quote && <p className={`font-display leading-[1.12] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
+        {!hasCards && s.quote && <p className={`font-display leading-[1.12] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
       </div>
 
       <div className="absolute bottom-8 right-4 z-10 flex flex-col items-center gap-4">
         <div className="flex flex-col items-center gap-1">
-          <button className={btn} style={s.liked ? strong2 : soft2} aria-label={u("Yoqtirish")} aria-pressed={s.liked} onClick={() => reactShort(s)}>
+          <button className={btn} style={s.liked ? strong : soft} aria-label={u("Yoqtirish")} aria-pressed={s.liked} onClick={() => reactShort(s)}>
             <Heart size={24} fill={s.liked ? "currentColor" : "none"} />
           </button>
           <span className="min-h-[16px] text-[12px] font-semibold opacity-90">{s.likes > 0 ? s.likes : ""}</span>
         </div>
-        <button className={btn} style={soft2} aria-label={u("Ulashish")} onClick={() => share(s.quote ? c(s.quote) : "fikrnomiya", s.id)}>
+        <button className={btn} style={soft} aria-label={u("Ulashish")} onClick={() => share(s.quote ? c(s.quote) : "fikrgoh", s.id)}>
           <Send size={22} />
         </button>
         {hasVideo && (
@@ -93,14 +90,14 @@ function ShortCard({ s }: { s: Short }) {
 
       {canWrite && (
         <div className="absolute right-3 top-3 z-10">
-          <AdminMenu light onEdit={() => setComposer({ mode: "edit", kind: "short", id: s.id, category: s.category, quote: s.quote, tone: s.tone, video_url: s.video_url, slides: s.slides })} onDelete={() => remove("short", s.id)} />
+          <AdminMenu light onEdit={() => setComposer({ mode: "edit", kind: "short", id: s.id, category: s.category, quote: s.quote, tone: s.tone, video_url: s.video_url, cards: s.cards ?? null, header: s.header ?? null, source_title: s.source_title ?? null, source_author: s.source_author ?? null, source_url: s.source_url ?? null })} onDelete={() => remove("short", s.id)} />
         </div>
       )}
     </section>
   );
 }
 
-/** Qisqa fikrlar: vertikal aylantiriladigan to‘liq ekranli kartalar (matn yoki video). */
+/** Qisqa fikrlar: vertikal aylantiriladigan to‘liq ekranli kartalar (karta to‘plami, matn yoki video). */
 export function Shorts() {
   const { shorts, u } = useApp();
   if (!shorts.length) return <p className="p-6 text-sm text-muted">{u("Hozircha qisqa fikrlar yo‘q.")}</p>;

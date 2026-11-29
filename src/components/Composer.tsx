@@ -1,23 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, Film, ImagePlus, Sparkles, X } from "lucide-react";
-import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, aiSlides, proxied, uploadImage, uploadVideo, type Short, type Thought } from "../lib/api";
+import { Eye, Film, ImagePlus, X } from "lucide-react";
+import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, proxied, uploadImage, uploadVideo, type Short, type Thought } from "../lib/api";
 import { toNew } from "../lib/alphabet";
 import { canPlayVideo, inspectMp4 } from "../lib/video";
-import { SlideEditor } from "./SlideEditor";
+import { CardEditor, cardsOk, emptyCards, type CardsValue } from "./CardEditor";
 import { EditorialBlockEditor } from "./EditorialBlockEditor";
-import { EditorialSlideEditor } from "./EditorialSlideEditor";
 import { Reader } from "./Reader";
 import { CATEGORY_LABEL } from "./ThoughtCard";
 import { blocksToText, newBlock, type ContentBlock } from "../lib/content";
-import { blankSlide, hasContent, mapText, slidesFromPlan, slidesText, type Slide } from "../lib/slides";
+import { safeUrl } from "../lib/cards";
 import { useApp, type ComposerState } from "../store";
 
 const TONES: Array<[Short["tone"], string]> = [["sand", "Indigo"], ["sage", "Firuza"], ["ink", "Tun"], ["clay", "Tong"]];
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
 const DRAFT = "fg-draft";
-type Format = "quick" | "article" | "slides";
-type Draft = { format: Format; topic: string; title: string; blocks: ContentBlock[]; slides: Slide[] | null };
+type Format = "quick" | "article";
+type Draft = { format: Format; topic: string; title: string; blocks: ContentBlock[] };
 
 const loadDraft = (): Draft | null => {
   try { const d = JSON.parse(localStorage.getItem(DRAFT) ?? "null"); return d && Array.isArray(d.blocks) ? d : null; } catch { return null; }
@@ -38,7 +37,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const [restored, setRestored] = useState(!!draft);
 
   const [kind, setKind] = useState<"thought" | "short">(edit?.kind ?? "thought");
-  const [format, setFormat] = useState<Format>(edit?.kind === "thought" ? edit.format ?? "article" : draft?.format ?? "article");
+  const [format, setFormat] = useState<Format>((edit?.kind === "thought" ? edit.format : draft?.format) === "quick" ? "quick" : "article");
   const [blocks, setBlocks] = useState<ContentBlock[]>(
     edit?.kind === "thought" && edit.blocks?.length ? edit.blocks
       : edit?.kind === "thought" && edit.body ? [{ id: "legacy-body", type: "text", text: edit.body }]
@@ -48,9 +47,11 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const [tone, setTone] = useState<Short["tone"]>(edit?.kind === "short" ? edit.tone : "sand");
   const [title, setTitle] = useState(edit?.kind === "thought" ? edit.title : draft?.title ?? "");
   const [body, setBody] = useState(edit ? (edit.kind === "thought" ? edit.body : edit.quote) : "");
-  const [slides, setSlides] = useState<Slide[]>(edit?.slides?.length ? edit.slides : draft?.slides?.length ? draft.slides : [blankSlide()]);
-  const [classic, setClassic] = useState(edit?.kind === "short" && !edit.slides?.length);
-  const slideMode = (kind === "short" && !classic) || (kind === "thought" && format === "slides");
+  const [cv, setCv] = useState<CardsValue>(() => edit?.kind === "short" && edit.cards?.length
+    ? { header: edit.header ?? "Bilasizmi?", cards: edit.cards, st: edit.source_title ?? "", sa: edit.source_author ?? "", su: edit.source_url ?? "" }
+    : emptyCards());
+  const [classic, setClassic] = useState(edit?.kind === "short" && !edit.cards?.length);
+  const cardMode = kind === "short" && !classic;
   const [already, setAlready] = useState(!!edit);
   const [video, setVideo] = useState<string | null>(edit?.kind === "short" ? edit.video_url : null);
   const [file, setFile] = useState<File | null>(null);
@@ -62,26 +63,6 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const [previewing, setPreviewing] = useState(false);
   const [saved, setSaved] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-
-  // ---- AI: matnni slaydlarga bo‘lish ----
-  const [aiText, setAiText] = useState(() => (edit ? "" : draft?.blocks.length ? blocksToText(draft.blocks) : ""));
-  const [aiBusy, setAiBusy] = useState(false);
-  const [aiMsg, setAiMsg] = useState("");
-  const makeSlides = async () => {
-    if (aiBusy || aiText.trim().length < 10) return;
-    if (hasContent(slides) && !window.confirm(u("Mavjud slaydlar almashtiriladi. Davom etasizmi?"))) return;
-    setAiBusy(true);
-    setAiMsg("");
-    try {
-      const r = await aiSlides(aiText.trim());
-      const next = slidesFromPlan(r.slides);
-      if (next.length) setSlides(next);
-      setAiMsg(r.note || `${next.length} ${u("slayd tayyor. Ko‘rib chiqing va kerak bo‘lsa tahrirlang.")}`);
-    } catch (e) {
-      setAiMsg(`${u("Slaydga aylantirib bo‘lmadi")}: ${e instanceof Error ? e.message : "xato"}`);
-    }
-    setAiBusy(false);
-  };
 
   // ---- Muqova rasm ----
   const [image, setImage] = useState<string | null>(edit?.kind === "thought" ? edit.image_url ?? null : null);
@@ -109,30 +90,30 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const convBlocks = (bs: ContentBlock[]) => bs.map((b) => ({ ...b, ...(b.text !== undefined ? { text: conv(b.text) } : {}), ...(b.items ? { items: b.items.map(conv) } : {}), ...(b.caption ? { caption: conv(b.caption) } : {}) }));
   const finalCategory = conv(topic.trim().toLowerCase());
   const hasVideo = !!file || !!video;
-  const writtenBody = format === "slides" ? slidesText(slides) : blocksToText(blocks);
+  const writtenBody = blocksToText(blocks);
   const words = writtenBody.trim() ? writtenBody.trim().split(/\s+/).length : 0;
   const minutes = Math.max(1, Math.ceil(words / 180));
   const minChars = format === "quick" ? 10 : 20;
-  const contentOk = format === "slides" ? hasContent(slides) : writtenBody.trim().length >= minChars;
-  const valid = kind === "thought" ? title.trim().length >= 3 && contentOk : slideMode ? hasContent(slides) : body.trim().length >= 5 || hasVideo;
+  const contentOk = writtenBody.trim().length >= minChars;
+  const valid = kind === "thought" ? title.trim().length >= 3 && contentOk : cardMode ? cardsOk(cv) : body.trim().length >= 5 || hasVideo;
   const validAll = valid && topic.trim().length >= 2;
   const missing = [topic.trim().length < 2 && "mavzu", kind === "thought" && title.trim().length < 3 && "sarlavha", (kind === "thought" ? !contentOk : !valid) && "matn"].filter(Boolean) as string[];
-  const changed = !already && kind === "short" && !slideMode && conv(body) !== body;
+  const changed = !already && kind === "short" && !cardMode && conv(body) !== body;
 
   // ---- Qoralama: faqat yangi fikr uchun ----
   useEffect(() => {
     if (edit || kind !== "thought") return;
     const t = window.setTimeout(() => {
       const empty = !title.trim() && !topic.trim() && !writtenBody.trim();
-      saveDraft(empty ? null : { format, topic, title, blocks, slides: format === "slides" ? slides : null });
+      saveDraft(empty ? null : { format, topic, title, blocks });
       setSaved(!empty);
     }, 700);
     return () => window.clearTimeout(t);
-  }, [edit, kind, format, topic, title, blocks, slides, writtenBody]);
+  }, [edit, kind, format, topic, title, blocks, writtenBody]);
   const discardDraft = () => {
     saveDraft(null);
     setRestored(false); setSaved(false);
-    setTopic(""); setTitle(""); setBlocks([newBlock("text")]); setSlides([blankSlide()]); setAiText("");
+    setTopic(""); setTitle(""); setBlocks([newBlock("text")]);
   };
 
   // ---- Mavzu chiplari: asosiy yo‘nalishlar + lentadagi mavjud mavzular ----
@@ -159,7 +140,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
     if (!validAll || busy) return;
     setBusy(true);
     let url = video;
-    if (kind === "short" && file && !slideMode) {
+    if (kind === "short" && file && !cardMode) {
       try { setProgress(0); url = await uploadVideo(file, setProgress); }
       catch (e) { setBusy(false); setProgress(null); return setFileError(`Video yuklanmadi: ${e instanceof Error ? e.message : "noma’lum xato"}`); }
     }
@@ -169,12 +150,13 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
       catch (e) { setBusy(false); setProgress(null); return setImgError(`Rasm yuklanmadi: ${e instanceof Error ? e.message : "noma’lum xato"}`); }
     }
     const id = edit?.id;
+    const cards = cv.cards.map((t) => t.trim()).filter(Boolean).map(conv);
     const ok = await publish(
       kind === "thought"
-        ? { kind, id, category: finalCategory, title: conv(title.trim()), body: conv(writtenBody.trim()), format, blocks: format === "slides" ? null : convBlocks(blocks), slides: format === "slides" ? mapText(slides, conv) : null, oldSlides: edit?.kind === "thought" ? edit.slides : null, oldBlocks: edit?.kind === "thought" ? edit.blocks : null, imageUrl: imgUrl, oldImageUrl: edit?.kind === "thought" ? edit.image_url ?? null : null }
-        : slideMode
-          ? { kind, id, category: finalCategory, quote: conv(slidesText(slides)).slice(0, 280), tone, videoUrl: null, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, slides: mapText(slides, conv), oldSlides: edit?.kind === "short" ? edit.slides : null }
-          : { kind, id, category: finalCategory, quote: conv(body.trim()), tone, videoUrl: url, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, slides: null, oldSlides: edit?.kind === "short" ? edit.slides : null },
+        ? { kind, id, category: finalCategory, title: conv(title.trim()), body: conv(writtenBody.trim()), format, blocks: convBlocks(blocks), oldBlocks: edit?.kind === "thought" ? edit.blocks : null, imageUrl: imgUrl, oldImageUrl: edit?.kind === "thought" ? edit.image_url ?? null : null }
+        : cardMode
+          ? { kind, id, category: finalCategory, quote: (cards[0] ?? "").slice(0, 280), tone, videoUrl: null, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, cards, header: conv(cv.header.trim()) || null, source_title: conv(cv.st.trim()) || null, source_author: conv(cv.sa.trim()) || null, source_url: safeUrl(cv.su) }
+          : { kind, id, category: finalCategory, quote: conv(body.trim()), tone, videoUrl: url, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, cards: null, header: null, source_title: null, source_author: null, source_url: null },
     );
     setBusy(false);
     setProgress(null);
@@ -185,7 +167,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const previewThought: Thought = {
     id: -1, category: finalCategory || "fikr", title: conv(title.trim()) || "…", body: conv(writtenBody.trim()), read_minutes: minutes, created_at: "",
     likes: 0, liked: false, saved: false, image_url: cover, format,
-    blocks: format === "slides" ? null : convBlocks(blocks), slides: format === "slides" ? mapText(slides, conv) : null,
+    blocks: convBlocks(blocks),
   };
 
   const chip = (on: boolean) => `min-h-[40px] shrink-0 rounded-full border px-4 text-[13px] font-semibold ${on ? "border-clay bg-clay text-onclay" : "border-line text-muted"}`;
@@ -228,8 +210,8 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
 
             {kind === "thought" && (
               <div className="flex gap-2 overflow-x-auto" role="group" aria-label={u("Fikr formati")}>
-                {([["quick", "Qisqa fikr"], ["article", "Maqola"], ["slides", "Slaydli fikr"]] as const).map(([f, label]) => (
-                  <button key={f} className={chip(format === f)} aria-pressed={format === f} onClick={() => { if (f === "slides" && !aiText.trim()) setAiText(blocksToText(blocks)); setFormat(f); }}>{u(label)}</button>
+                {([["quick", "Qisqa fikr"], ["article", "Maqola"]] as const).map(([f, label]) => (
+                  <button key={f} className={chip(format === f)} aria-pressed={format === f} onClick={() => setFormat(f)}>{u(label)}</button>
                 ))}
               </div>
             )}
@@ -276,29 +258,25 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
 
             {kind === "short" && (
               <div className="flex gap-2" role="group" aria-label={u("Short turi")}>
-                <button className={chip(!classic)} aria-pressed={!classic} onClick={() => setClassic(false)}>{u("Slaydlar")}</button>
+                <button className={chip(!classic)} aria-pressed={!classic} onClick={() => setClassic(false)}>{u("Kartalar")}</button>
                 <button className={chip(classic)} aria-pressed={classic} onClick={() => setClassic(true)}>{u("Matn / video")}</button>
               </div>
             )}
 
-            {slideMode && (
-              <div className="rounded-2xl border border-line p-3">
-                <textarea value={aiText} onChange={(e) => setAiText(e.target.value)} maxLength={4000} aria-label={u("Slaydlar uchun matn")}
-                  placeholder={u("Matnni shu yerga yozing, slaydlarga bo‘laman. Matn o‘zgarmaydi.")} className={`${field} min-h-[110px] resize-none`} />
-                <button className="mt-2 flex min-h-[44px] items-center gap-2 rounded-xl bg-sand px-4 text-[13px] font-semibold disabled:opacity-50" disabled={aiBusy || aiText.trim().length < 10} onClick={() => void makeSlides()}>
-                  <Sparkles size={18} /> {aiBusy ? u("Tayyorlanmoqda...") : u("Slaydga aylantir")}
-                </button>
-                {aiMsg && <p role="status" className="mt-2 text-[13px] text-muted">{aiMsg}</p>}
-              </div>
-            )}
 
-            {kind === "thought" && format === "slides" && <EditorialSlideEditor slides={slides} onChange={setSlides} u={u} />}
-            {kind === "thought" && format !== "slides" && <EditorialBlockEditor blocks={blocks} onChange={setBlocks} u={u} />}
-            {kind === "short" && slideMode && <SlideEditor slides={slides} onChange={setSlides} u={u} c={c} />}
-            {kind === "short" && !slideMode && <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={280}
+            {kind === "thought" && <EditorialBlockEditor blocks={blocks} onChange={setBlocks} u={u} />}
+            {cardMode && (
+              <>
+                <CardEditor v={cv} set={setCv} u={u} />
+                <div className="flex flex-wrap gap-2" role="group" aria-label={u("Fon rangi")}>
+                  {TONES.map(([t, label]) => <button key={t} className={chip(tone === t)} aria-pressed={tone === t} onClick={() => setTone(t)}>{u(label)}</button>)}
+                </div>
+              </>
+            )}
+            {kind === "short" && !cardMode && <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={280}
               aria-label={u("Qisqa matn")} placeholder={u("Qisqa fikr yoki video izohi")} className={field + " min-h-[110px] resize-none"} />}
 
-            {kind === "short" && !slideMode && (
+            {kind === "short" && !cardMode && (
               <>
                 <div className="rounded-2xl border border-line p-3">
                   <input ref={picker} type="file" accept="video/mp4,video/webm,video/quicktime" className="sr-only" aria-label={u("Video tanlash")}
