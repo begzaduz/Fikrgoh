@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LOGO_PARTS, LOGO_STAR, LOGO_VIEWBOX } from "./Wordmark";
 
-const REVEAL_MS = 1850;
-const EXIT_MS = 420;
+const REVEAL_MS = 2300;
+const EXIT_MS = 480;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Fikrgoh intro: avval "o" ichidagi yulduz uyg'onadi, so'ng wordmark ochiladi. */
+/** Fikrgoh intro: yulduz o harfiga yo'l topadi, uning ichida sokin to'lqin uyg'otadi. */
 export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () => void; onEnter: () => void }) {
   const reduce = useReducedMotion();
   const [out, setOut] = useState(false);
@@ -25,12 +25,12 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
   }, [out, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const letters = {
-    hidden: { opacity: 0, y: 9, filter: "blur(5px)" },
+    hidden: { opacity: 0, y: 12, filter: "blur(7px)" },
     show: (i: number) => ({
       opacity: 1,
       y: 0,
       filter: "blur(0px)",
-      transition: { duration: 0.62, delay: 0.42 + i * 0.075, ease: EASE },
+      transition: { duration: 0.72, delay: 0.78 + i * 0.105, ease: EASE },
     }),
   };
 
@@ -38,7 +38,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
     <motion.div
       className="fixed inset-0 z-[80] overflow-hidden"
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.24, ease: "easeOut" }}
+      transition={{ duration: 0.28, ease: "easeOut" }}
       data-intro=""
       role="img"
       aria-label="fikrgoh"
@@ -46,19 +46,19 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
       <motion.div
         data-theme="dark"
         className="absolute inset-0 overflow-hidden"
-        style={{ background: "radial-gradient(ellipse at 50% 48%, #252b42 0%, #171d31 38%, #101522 100%)" }}
+        style={{ background: "radial-gradient(ellipse at 50% 48%, #292d40 0%, #191e2e 43%, #101522 100%)" }}
         animate={{ opacity: out ? 0 : 1 }}
-        transition={{ duration: 0.42, delay: 0.08, ease: "easeInOut" }}
+        transition={{ duration: 0.48, delay: 0.06, ease: "easeInOut" }}
       >
         <motion.div
           aria-hidden="true"
-          className="absolute left-1/2 top-1/2 h-[min(72vw,360px)] w-[min(72vw,360px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(225,196,143,.13) 0%, rgba(225,196,143,.045) 34%, transparent 70%)" }}
-          initial={{ opacity: 0, scale: 0.55 }}
-          animate={{ opacity: out ? 0 : [0.35, 0.8, 0.55], scale: out ? 1.65 : [0.55, 1, 1.08] }}
-          transition={{ duration: out ? 0.42 : 1.7, ease: EASE }}
+          className="absolute left-1/2 top-1/2 h-[min(76vw,390px)] w-[min(76vw,390px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(224,197,151,.12) 0%, rgba(224,197,151,.035) 38%, transparent 70%)" }}
+          initial={{ opacity: 0, scale: 0.72 }}
+          animate={{ opacity: out ? 0 : 0.9, scale: out ? 1.55 : 1 }}
+          transition={{ duration: out ? 0.46 : 1.25, ease: EASE }}
         />
-        <div aria-hidden="true" className="absolute inset-0 opacity-[.035]"
+        <div aria-hidden="true" className="absolute inset-0 opacity-[.028]"
           style={{ backgroundImage: "radial-gradient(#fff 0.55px, transparent 0.55px)", backgroundSize: "5px 5px" }} />
       </motion.div>
 
@@ -69,18 +69,37 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
           fill="currentColor"
           aria-hidden="true"
           style={{ color: "#f4f0e8" }}
-          initial={reduce ? false : { opacity: 1, scale: 0.97 }}
+          initial={reduce ? false : { opacity: 1, scale: 0.965 }}
           animate={{ opacity: out ? 0 : 1, scale: out ? 0.94 : 1 }}
-          transition={{ duration: out ? 0.32 : 0.7, ease: EASE }}
+          transition={{ duration: out ? 0.38 : 0.8, ease: EASE }}
         >
-          {/* Yulduz birinchi bo'lib, o'z markazidan uyg'onadi. */}
+          {/* O harfi ichida kengayadigan ikki sokin to'lqin. */}
+          <motion.circle
+            cx="1459" cy="352" fill="none" stroke="#e5c58f" strokeWidth="2.2"
+            initial={reduce ? false : { opacity: 0, scale: 0.18 }}
+            animate={out ? { opacity: 0, scale: 1.5 } : { opacity: [0, 0.38, 0], scale: [0.18, 0.82, 1.22] }}
+            style={{ transformBox: "view-box", transformOrigin: "1459px 352px" }}
+            transition={{ duration: 1.15, delay: 0.42, ease: "easeOut" }}
+          />
+          <motion.circle
+            cx="1459" cy="352" fill="none" stroke="#e5c58f" strokeWidth="1.2"
+            initial={reduce ? false : { opacity: 0, scale: 0.12 }}
+            animate={out ? { opacity: 0, scale: 1.35 } : { opacity: [0, 0.22, 0], scale: [0.12, 0.68, 1.05] }}
+            style={{ transformBox: "view-box", transformOrigin: "1459px 352px" }}
+            transition={{ duration: 1.2, delay: 0.68, ease: "easeOut" }}
+          />
+
+          {/* Yulduz yuqoridan tushib, o harfining markazida joylashadi. */}
           <motion.path
             d={LOGO_STAR}
             style={{ fill: "#e5c58f", transformBox: "view-box", transformOrigin: "1459px 352px" }}
-            initial={reduce ? false : { opacity: 0, scale: 0.18, rotate: -35 }}
-            animate={out ? { opacity: 0, scale: 1.8, rotate: 22 } : { opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: out ? 0.3 : 0.72, delay: out ? 0 : 0.08, ease: EASE }}
+            initial={reduce ? false : { opacity: 0, y: -72, scale: 0.28, rotate: -55 }}
+            animate={out
+              ? { opacity: 0, y: -18, scale: 1.35, rotate: 18 }
+              : { opacity: 1, y: 0, scale: [0.28, 1.12, 1], rotate: [-55, 8, 0] }}
+            transition={{ duration: out ? 0.32 : 0.92, delay: out ? 0 : 0.12, ease: EASE }}
           />
+
           {LOGO_PARTS.map((part, index) => (
             <motion.path
               key={part.id}
@@ -90,7 +109,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
               custom={index}
               initial={reduce ? false : "hidden"}
               animate={out ? { opacity: 0, y: -3, filter: "blur(3px)" } : "show"}
-              transition={out ? { duration: 0.2, ease: "easeIn" } : undefined}
+              transition={out ? { duration: 0.22, ease: "easeIn" } : undefined}
             />
           ))}
         </motion.svg>
