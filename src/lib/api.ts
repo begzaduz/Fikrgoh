@@ -5,7 +5,7 @@ import { cleanBlocks, type ContentBlock } from "./content";
 
 /** Asosiy yo‘nalishlar: fikr, mindset, madaniyat. Admin boshqa mavzuni ham o‘zi yozishi mumkin. */
 export type Category = string;
-export type Thought = { id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null };
+export type Thought = { id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null; reads?: number };
 export type Short = { id: number; category: Category; quote: string; tone: "sand" | "sage" | "ink" | "clay"; video_url: string | null; cards: string[] | null; header: string | null; source_title: string | null; source_author: string | null; source_url: string | null; likes: number; liked: boolean };
 export type Stats = { reads: number; categories: number; streak: number; today: boolean; week: boolean[]; todayIndex: number; level: 0 | 1 | 2; levelTo: number | null };
 export type Profile = { id: string; first_name: string; username: string | null; photo_url?: string | null; role: "reader" | "admin"; alphabet: "new" | "old" };
@@ -64,11 +64,20 @@ export const setAlphabet = async (alphabet: "new" | "old") => {
   if (r.error) throw new Error(r.error.message);
 };
 export const PAGE = 30;
+
+const norm = (rows: Thought[]): Thought[] =>
+  rows.map((t) => ({ ...t, format: t.format === "quick" ? "quick" : "article", blocks: cleanBlocks(t.blocks), reads: t.reads === undefined ? undefined : Number(t.reads) }));
+
 /** offset > 0 bo‘lsa 0005_feed_offset.sql kerak; birinchi sahifa eski bazada ham ishlaydi. */
-export const getFeed = async (q = "", offset = 0): Promise<Thought[]> => {
-  const rows = must(await supabase.rpc("feed", { p_q: q || null, p_limit: PAGE, ...(offset > 0 ? { p_offset: offset } : {}) })) as Thought[];
-  return rows.map((t) => ({ ...t, format: t.format === "quick" ? "quick" : "article", blocks: cleanBlocks(t.blocks) }));
+export const getFeed = async (q = "", offset = 0): Promise<Thought[]> =>
+  norm(must(await supabase.rpc("feed", { p_q: q || null, p_limit: PAGE, ...(offset > 0 ? { p_offset: offset } : {}) })) as Thought[]);
+
+/** Eng ko‘p o‘qilganlar (0012_top_thoughts.sql). Funksiya hali yo‘q bo‘lsa bo‘sh qaytadi: bosh sahifa o‘zi zaxira tuzadi. */
+export const getTop = async (): Promise<Thought[]> => {
+  const r = await supabase.rpc("top_thoughts", { p_limit: 10 });
+  return r.error ? [] : norm((r.data ?? []) as Thought[]);
 };
+
 /** video_url ustuni (0002_media.sql) hali yaratilmagan bo‘lsa ham ro‘yxat ishlashi uchun zaxira so‘rov. Yoqtirishlar (0004) bo‘lmasa 0 deb olinadi. */
 export const getShorts = async (): Promise<Short[]> => {
   type Row = Omit<Short, "likes" | "liked" | "cards"> & { cards?: unknown };
@@ -207,4 +216,3 @@ export async function removeVideo(url: string | null) {
 
 /** Fikr rasmi uchun: yuklash bitta (video bilan bir xil bucket). */
 export const uploadImage = uploadVideo;
-
