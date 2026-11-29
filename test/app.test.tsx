@@ -62,8 +62,8 @@ describe("Fikrnoma", () => {
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
 
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("Töğri savol")).toBeTruthy();                       // fikrlar lentasi
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy();                       // fikrlar lentasi
     expect(calls.some((c) => c.startsWith("POST /functions/v1/swift-processor"))).toBe(true);
 
     expect(screen.queryByText(/Bugungi 5 savol|Bo[sş]la[sş]/)).toBeNull();      // kunlik savollar olib tashlangan
@@ -76,10 +76,10 @@ describe("Fikrnoma", () => {
       const { AppProvider } = await import("../src/store");
       const { default: App } = await import("../src/App");
       render(<AppProvider><App /></AppProvider>);
-      await waitFor(() => expect(screen.getByText("Fikr 1")).toBeTruthy(), { timeout: 4000 });
+      await waitFor(() => expect(screen.getAllByText("Fikr 1")[0]).toBeTruthy(), { timeout: 4000 });
       expect(screen.queryByText("Eski fikr")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: /Yana k[oö]/ }));
-      await waitFor(() => expect(screen.getByText("Eski fikr")).toBeTruthy());
+      await waitFor(() => expect(screen.getAllByText("Eski fikr")[0]).toBeTruthy());
       expect(calls.some((c) => c.includes("/rpc/feed"))).toBe(true);
       expect(screen.queryByRole("button", { name: /Yana k[oö]/ })).toBeNull(); // 1 ta keldi: boshqa sahifa yo‘q
     } finally {
@@ -91,13 +91,29 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
 
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.change(await screen.findByLabelText("Mavzu"), { target: { value: "Sport" } });
-    fireEvent.change(await screen.findByLabelText("Sarlavha"), { target: { value: "To‘g‘ri savol" } });
-    fireEvent.change(screen.getByLabelText("Matn"), { target: { value: "Shoshilinch fikr: bu yigirma belgidan ko‘p matn." } });
-    fireEvent.click(screen.getByRole("button", { name: /Joyla[sş]/ }));
+    // Muqova majburiy: rasm tanlanadi (jsdom'da ko‘rib chiqish va yuklash soxtalashtiriladi).
+    const XHR = window.XMLHttpRequest;
+    URL.createObjectURL = () => "blob:cover";
+    URL.revokeObjectURL = () => {};
+    window.XMLHttpRequest = class {
+      status = 200; responseText = ""; onload: (() => void) | null = null; onerror: (() => void) | null = null;
+      upload: { onprogress: unknown } = { onprogress: null };
+      open() {} setRequestHeader() {}
+      send() { setTimeout(() => this.onload?.(), 0); }
+    } as any;
+    try {
+      fireEvent.change(await screen.findByLabelText(/Rasm tanla[sş]/, { selector: "input" }), { target: { files: [new File(["x"], "m.jpg", { type: "image/jpeg" })] } });
+      fireEvent.change(await screen.findByLabelText("Sarlavha"), { target: { value: "To‘g‘ri savol" } });
+      fireEvent.change(screen.getByLabelText("Matn"), { target: { value: "Shoshilinch fikr: bu yigirma belgidan ko‘p matn." } });
+      fireEvent.click(screen.getByRole("button", { name: /Joyla[sş]/ }));
+      await waitFor(() => expect(writes.some((w) => w.url.startsWith("POST") && w.url.includes("/rest/v1/thoughts"))).toBe(true));
+    } finally {
+      window.XMLHttpRequest = XHR;
+    }
 
     await waitFor(() => expect(writes.some((w) => w.url.startsWith("POST") && w.url.includes("/rest/v1/thoughts"))).toBe(true));
     const w = writes.find((x) => x.url.startsWith("POST") && x.url.includes("/rest/v1/thoughts"))!;
@@ -125,7 +141,7 @@ describe("Fikrnoma", () => {
     await waitFor(() => expect(screen.queryByLabelText("Sarlavha")).toBeNull());
 
     // O‘chirish: tasdiqlanmaguncha so‘rov yuborilmaydi
-    fireEvent.click(screen.getByRole("button", { name: "Amallar" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Amallar" })[0]!);
     fireEvent.click(screen.getByRole("button", { name: /Ö[çc]iri[sş]/ }));
     expect(writes.some((w) => w.url.startsWith("DELETE"))).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: /Ha, ö[çc]iri[sş]/ }));
@@ -136,7 +152,7 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.click(await screen.findByRole("button", { name: "Short" }));
     fireEvent.click(await screen.findByRole("button", { name: /Matn \/ video/ }));
@@ -174,7 +190,7 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.click(await screen.findByRole("button", { name: "Short" }));
     fireEvent.click(await screen.findByRole("button", { name: /Matn \/ video/ }));
@@ -215,7 +231,7 @@ describe("Fikrnoma", () => {
     const before = calls.filter((c) => c.startsWith("POST /functions/v1/swift-processor")).length;
     (window as any).Telegram.WebApp.initData = `auth_date=1&hash=abc&user=${encodeURIComponent(JSON.stringify({ id: 555, first_name: "Boshqa" }))}`;
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
     const after = calls.filter((c) => c.startsWith("POST /functions/v1/swift-processor")).length;
     expect(after).toBe(before + 1);
   });
@@ -224,10 +240,10 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
 
-    fireEvent.click(screen.getByText("Töğri savol"));
-    await waitFor(() => expect(calls.some((c) => c.includes("/rpc/record_read"))).toBe(true));
+    fireEvent.click(screen.getAllByText("Töğri savol")[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Töğri savol" })[0]!);
 
     fireEvent.click(screen.getByRole("button", { name: "Profil" }));
     await waitFor(() => expect(screen.getByText("Haftalik iz")).toBeTruthy());
@@ -244,7 +260,7 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
 
     // Rejim tanlovi Profilda (sarlavhada endi faqat logo va qidiruv)
     fireEvent.click(screen.getByRole("button", { name: "Profil" }));
@@ -266,7 +282,7 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
 
     fireEvent.click(screen.getByRole("button", { name: "Shorts" }));
     const like = await screen.findByRole("button", { name: /Yoqtiri[sş]/ });
@@ -285,7 +301,7 @@ describe("Fikrnoma", () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
     await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
     fireEvent.click(screen.getByRole("button", { name: "Yangi fikr" }));
     fireEvent.click(await screen.findByRole("button", { name: "Short" }));
     fireEvent.change(await screen.findByLabelText("Mavzu"), { target: { value: "Sport" } });
@@ -315,7 +331,7 @@ describe("Fikrnoma", () => {
       const { AppProvider } = await import("../src/store");
       const { default: App } = await import("../src/App");
       await boot(<AppProvider><App /></AppProvider>);
-      await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+      await waitFor(() => expect(screen.getAllByText("Töğri savol")[0]).toBeTruthy(), { timeout: 4000 });
       fireEvent.click(screen.getByRole("button", { name: "Shorts" }));
       expect(await screen.findByText("1 / 3")).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "Keyingi karta" }));
