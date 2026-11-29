@@ -71,7 +71,7 @@ export default function App() {
           </button>
         )}
         <MotionConfig reducedMotion="user">
-          <nav className="glass mx-3 mb-[calc(8px+env(safe-area-inset-bottom,0px))] mt-1 flex items-center justify-between rounded-full p-1.5">
+          <nav className="mx-4 mb-[calc(10px+env(safe-area-inset-bottom,0px))] mt-2 flex items-center justify-between rounded-[22px] border border-line bg-paper/95 p-1.5 shadow-[0_8px_28px_-20px_rgba(40,35,25,.45)] backdrop-blur-xl">
             {item("home", "Bosh sahifa", House)}
             {item("shorts", "Shorts", Clapperboard, true)}
             {item("saved", "Saqlanganlar", Bookmark)}
