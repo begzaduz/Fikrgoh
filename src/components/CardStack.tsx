@@ -1,17 +1,18 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Short } from "../lib/api";
 import { safeUrl } from "../lib/cards";
 import { useApp } from "../store";
 
-const SURFACE = ["#e4dcd3", "#d6e2f3", "#eadbea", "#d7ecdf", "#f3e0d2", "#dedcf3"];
-const INK = "#14172b";
+const PAPER = ["#f3f0e9", "#eeece5", "#f2eee8", "#eaece8", "#f1ede7", "#eeedf0"];
+const INK = "#202638";
+const MUTED = "#777b83";
 
 /**
- * "Qatlam": orqada qiyshaygan kartalar turadi, tepada joriy karta.
- * Karta o‘ng qismini bosing yoki chapga suring — keyingisi; chap chetini bosing yoki o‘ngga suring — orqaga.
- * Pastdagi nuqtani bossangiz ham o‘sha kartaga o‘tasiz. Oxirgi karta (bor bo‘lsa) — manba.
+ * Editorial sahifa: har bir fikr alohida kitob sahifasidek ko‘rinadi.
+ * Chap/o‘ng tomonga surish yoki kartaning chetlarini bosish orqali almashadi.
+ * Oxirgi sahifa (mavjud bo‘lsa) — material manbasi.
  */
 export function CardStack({ s }: { s: Short }) {
   const { u, c } = useApp();
@@ -25,32 +26,27 @@ export function CardStack({ s }: { s: Short }) {
   const dragged = useRef(false);
   const url = safeUrl(s.source_url);
   const isSrc = (i: number) => hasSrc && i === texts.length;
-  const bg = (i: number) => SURFACE[i % SURFACE.length];
+  const bg = PAPER[cur % PAPER.length];
 
   const go = (i: number) => {
     if (i < 0 || i > last || i === cur) return;
     setDir(i > cur ? 1 : -1);
     setCur(i);
   };
-  const long = !isSrc(cur) && (texts[cur]?.length ?? 0) > 110;
 
   const onTap = (e: React.MouseEvent<HTMLDivElement>) => {
     if (dragged.current) { dragged.current = false; return; }
     const r = e.currentTarget.getBoundingClientRect();
-    if (e.clientX - r.left < r.width * 0.3) go(cur - 1);
+    if (e.clientX - r.left < r.width * 0.28) go(cur - 1);
     else go(cur + 1);
   };
 
+  const source = isSrc(cur);
+  const long = !source && (texts[cur]?.length ?? 0) > 125;
+
   return (
-    <div className="absolute inset-0 flex flex-col pb-6 pl-4 pr-[76px] pt-14">
-      <p className="px-1 font-display text-[30px] leading-none text-white/90">{c(s.header || u("Bilasizmi?"))}</p>
-      <span className="sr-only" aria-live="polite">{cur + 1} / {total}</span>
-
-      <div className="relative mt-5 min-h-0 flex-1">
-        {/* Orqadagi qiyshaygan kartalar */}
-        {cur < last - 1 && <div aria-hidden="true" className="absolute inset-x-1 -top-2 bottom-1 -rotate-[2.5deg] rounded-[30px] shadow-lg" style={{ background: bg(cur + 2) }} />}
-        {cur < last && <div aria-hidden="true" className="absolute inset-x-0 -top-1 bottom-0 rotate-[1.5deg] rounded-[30px] shadow-lg" style={{ background: bg(cur + 1) }} />}
-
+    <div className="absolute inset-0 flex flex-col px-4 pb-5 pt-14">
+      <div className="relative min-h-0 flex-1">
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={cur}
@@ -58,52 +54,79 @@ export function CardStack({ s }: { s: Short }) {
             drag="x"
             dragDirectionLock
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.4}
+            dragElastic={0.32}
             onDragStart={() => { dragged.current = true; }}
-            onDragEnd={(_, i) => {
-              if (i.offset.x < -60 || i.velocity.x < -500) go(cur + 1);
-              else if (i.offset.x > 60 || i.velocity.x > 500) go(cur - 1);
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -60 || info.velocity.x < -500) go(cur + 1);
+              else if (info.offset.x > 60 || info.velocity.x > 500) go(cur - 1);
               window.setTimeout(() => { dragged.current = false; }, 0);
             }}
             onClick={onTap}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1); }}
-            role={cur < last ? "button" : undefined}
-            tabIndex={cur < last ? 0 : undefined}
-            aria-label={cur < last ? u("Keyingi karta") : undefined}
-            initial={{ opacity: 0, x: dir * 60, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: dir * -60, scale: 0.97 }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 30 }}
-            className="absolute inset-0 flex flex-col overflow-y-auto rounded-[30px] px-7 pb-16 pt-12 shadow-xl"
-            style={{ background: bg(cur), color: INK, touchAction: "pan-y" }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") go(cur + 1);
+              else if (e.key === "ArrowLeft") go(cur - 1);
+              else if (e.key === "ArrowRight") go(cur + 1);
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label={u("Kartani almashtirish")}
+            initial={{ opacity: 0, x: dir * 44 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -44 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 }}
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#d9d5cc] px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.18)]"
+            style={{ background: bg, color: INK, touchAction: "pan-y" }}
           >
-            {isSrc(cur) ? (
-              <>
-                <span className="text-[12px] font-semibold uppercase tracking-[0.16em] opacity-60">{u("Manba")}</span>
-                <p className="mt-3 font-display text-[32px] font-semibold leading-[1.1] text-balance">{c(s.source_title!)}</p>
-                {s.source_author && <p className="mt-2 text-[16px] opacity-70">{c(s.source_author)}</p>}
+            <div className="flex items-center justify-between border-b border-[#202638]/15 pb-4">
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
+              <span className="text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: MUTED }}>
+                {source ? u("Manba") : u("Qisqa fikr")}
+              </span>
+            </div>
+
+            {source ? (
+              <div className="flex flex-1 flex-col justify-center">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: MUTED }}>{u("Foydalanilgan manba")}</span>
+                <p className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-balance">{c(s.source_title!)}</p>
+                {s.source_author && <p className="mt-3 text-[15px]" style={{ color: MUTED }}>{c(s.source_author)}</p>}
                 {url && (
-                  <a href={url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} onPointerDownCapture={(e) => e.stopPropagation()}
-                    className="mt-6 inline-flex min-h-[46px] items-center gap-1.5 self-start rounded-full px-5 text-[14px] font-semibold text-white" style={{ background: INK }}>
-                    {u("Ochish")} <ArrowUpRight size={16} />
+                  <a href={url} target="_blank" rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    onPointerDownCapture={(e) => e.stopPropagation()}
+                    className="mt-7 inline-flex min-h-[46px] items-center gap-2 self-start rounded-full px-5 text-[13px] font-semibold text-white"
+                    style={{ background: INK }}>
+                    {u("Manbani ochish")} <ArrowUpRight size={16} />
                   </a>
                 )}
-              </>
+              </div>
             ) : (
-              <p className={`font-display font-semibold leading-[1.2] text-balance ${long ? "text-[26px]" : "text-[30px]"}`}>{c(texts[cur]!)}</p>
+              <div className="flex flex-1 flex-col justify-center py-8">
+                <span className="mb-5 text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: MUTED }}>
+                  {String(cur + 1).padStart(2, "0")} <span className="mx-2 opacity-40">/</span> {String(texts.length).padStart(2, "0")}
+                </span>
+                <p className={`font-display font-semibold leading-[1.22] tracking-[-0.035em] text-balance ${long ? "text-[25px]" : "text-[30px]"}`}>
+                  {c(texts[cur] ?? "")}
+                </p>
+              </div>
             )}
+
+            <div className="flex items-center justify-between border-t border-[#202638]/15 pt-4">
+              <span className="text-[10px] font-medium uppercase tracking-[0.15em]" style={{ color: MUTED }}>
+                {c(s.header || u("Bir fikr, bir qarash"))}
+              </span>
+              <span className="font-display text-[18px]" style={{ color: MUTED }}>{String(cur + 1).padStart(2, "0")}</span>
+            </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Nuqtalar (karta ichida emas, shuning uchun surish bilan to‘qnashmaydi) */}
-        <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center" style={{ color: INK }} role="group" aria-label={u("Kartalar")}>
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-center gap-1.5" role="group" aria-label={u("Kartalar")}>
           {Array.from({ length: total }, (_, k) => (
             <button key={k} type="button" onClick={() => go(k)} aria-label={`${u("Karta")} ${k + 1}`} aria-current={k === cur ? "true" : undefined}
-              className="flex h-9 w-7 items-center justify-center">
-              <span className="block h-3 w-3 rounded-full transition-opacity" style={{ background: "currentColor", opacity: k === cur ? 1 : 0.22 }} />
+              className="flex h-8 items-center justify-center px-0.5">
+              <span className="block h-[3px] rounded-full transition-all duration-200"
+                style={{ width: k === cur ? 24 : 10, background: "#202638", opacity: k === cur ? 0.8 : 0.2 }} />
             </button>
           ))}
-          {cur < last && <Play size={15} fill="currentColor" className="ml-1 opacity-30" aria-hidden="true" />}
         </div>
       </div>
     </div>
