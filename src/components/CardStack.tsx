@@ -5,9 +5,9 @@ import type { Short } from "../lib/api";
 import { safeUrl } from "../lib/cards";
 import { useApp } from "../store";
 
-const PAPER = ["#f3f0e9", "#eeece5", "#f2eee8", "#eaece8", "#f1ede7", "#eeedf0"];
-const INK = "#202638";
-const MUTED = "#777b83";
+const PAPER = ["#f5f2ea", "#efede5", "#f3efe7", "#eceee8", "#f2eee6", "#eeece6"];
+const INK = "#292923";
+const MUTED = "#817d72";
 
 /**
  * Editorial sahifa: har bir fikr alohida kitob sahifasidek ko‘rinadi.
@@ -74,7 +74,7 @@ export function CardStack({ s }: { s: Short }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: dir * -44 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 }}
-            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#d9d5cc] px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.18)]"
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#d8d3c7] px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(45,40,30,0.12)]"
             style={{ background: bg, color: INK, touchAction: "pan-y" }}
           >
             <div className="flex items-center justify-between border-b border-[#202638]/15 pb-4">
