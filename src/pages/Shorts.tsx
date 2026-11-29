@@ -67,9 +67,12 @@ function ShortCard({ s }: { s: Short }) {
       {s.video_url && failed && !hasCards && <p className="relative mt-2 text-[12px] opacity-80">{u("Video ochilmadi.")}{errCode === 4 ? ` ${u("Format qo‘llab-quvvatlanmaydi (MP4, H.264 kerak).")}` : ""}</p>}
 
       {/* Matnli kartada matn o‘rtada, videoda pastda (o‘ng tomonda tugmalar uchun joy qoldiriladi). */}
-      <div className={`relative flex flex-1 pr-16 ${hasVideo ? "items-end" : "items-center"}`}>
-        {!hasCards && s.quote && <p className={`font-display leading-[1.12] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
-      </div>
+      {/* Kartalar rejimida bu qatlam chizilmaydi: aks holda u CardStack ustini yopib, bosishni to‘sib qo‘yadi. */}
+      {!hasCards && (
+        <div className={`relative flex flex-1 pr-16 ${hasVideo ? "items-end" : "items-center"}`}>
+          {s.quote && <p className={`font-display leading-[1.12] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
+        </div>
+      )}
 
       <div className="absolute bottom-8 right-4 z-10 flex flex-col items-center gap-4">
         <div className="flex flex-col items-center gap-1">
