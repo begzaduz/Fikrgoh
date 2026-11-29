@@ -55,9 +55,12 @@ export default function App() {
     };
     content = (
       <div className="relative mx-auto flex h-full max-w-[560px] flex-col">
-        <header className="flex min-h-[56px] items-center justify-center px-5 pb-1 pt-[calc(8px+var(--safe-top))]">
-          <Wordmark spinStar className="h-[36px] w-auto" />
-        </header>
+        {/* Bosh sahifaning sarlavhasi (logo + qidiruv) Home ichida; qolgan sahifalarda logo chapda. */}
+        {tab !== "home" && (
+          <header className="flex min-h-[56px] items-center px-5 pb-1 pt-[calc(8px+var(--safe-top))]">
+            <Wordmark spinStar className="h-[30px] w-auto" />
+          </header>
+        )}
         <main className="min-h-0 flex-1 overflow-y-auto">
           {tab === "home" ? <Home /> : tab === "shorts" ? <Shorts /> : tab === "saved" ? <Saved onOpen={() => setTab("home")} /> : <Profile />}
         </main>
