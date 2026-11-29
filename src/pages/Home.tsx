@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
-import { CompactRow, CoverCard, Hero, Shelf } from "../components/Covers";
+import { CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
+import { Wordmark } from "../components/Wordmark";
 import { getFeed, type Thought } from "../lib/api";
 import { tg } from "../lib/tg";
 import { useApp } from "../store";
@@ -36,10 +37,13 @@ export function Home() {
     return pick;
   }, [covered, history]);
 
-  const popular = useMemo(() => (top.length ? top : [...covered].sort((a, b) => b.likes - a.likes).slice(0, 10)), [top, covered]);
+  const byReads = top.length > 0;
+  const popular = useMemo(() => (byReads ? top : [...covered].sort((a, b) => b.likes - a.likes).slice(0, 10)).slice(0, 8), [top, covered, byReads]);
   const newest = useMemo(() => covered.slice(0, 10), [covered]);
   const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
   const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
+  const left = useMemo(() => covered.filter((_, i) => i % 2 === 0), [covered]);
+  const right = useMemo(() => covered.filter((_, i) => i % 2 === 1), [covered]);
 
   // Qidiruv: yozganingiz sari natijalar chiqadi.
   useEffect(() => {
@@ -79,51 +83,53 @@ export function Home() {
   const closeSearch = () => { setQ(""); setSearchOn(false); };
 
   return (
-    <div className="pb-8 pt-1">
-      <div className="px-5">
+    <div className="pb-10">
+      {/* Sarlavha: logo chapda, qidiruv o‘ngda. Aylantirganda tepada qoladi. */}
+      <header className="sticky top-0 z-20 flex min-h-[56px] items-center gap-3 bg-[color-mix(in_srgb,var(--paper)_70%,transparent)] px-5 pb-2 pt-[calc(8px+var(--safe-top))] backdrop-blur-xl">
         {searchOn ? (
-          <label className="glass flex h-[52px] items-center gap-3 rounded-full pl-5 pr-2 focus-within:border-clay">
-            <Search size={19} className="shrink-0 text-muted" aria-hidden="true" />
+          <label className="glass flex h-[46px] min-w-0 flex-1 items-center gap-3 rounded-full pl-4 pr-1.5 focus-within:border-clay">
+            <Search size={18} className="shrink-0 text-muted" aria-hidden="true" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={u("Fikrlardan qidirish")} aria-label={u("Qidirish")}
               enterKeyHint="search" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-muted focus-visible:outline-none" />
             <button onClick={closeSearch} aria-label={u("Yopish")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted"><X size={18} /></button>
           </label>
         ) : (
-          <div className="flex justify-end">
-            <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
-          </div>
+          <>
+            <Wordmark spinStar className="h-[30px] w-auto" />
+            <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass ml-auto flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
+          </>
         )}
-      </div>
+      </header>
 
       {searching ? (
-        <div className="mt-4 grid gap-2.5 px-5">
-          {state === "loading" && [0, 1].map((i) => <div key={i} className="glass h-[88px] animate-pulse rounded-[20px]" />)}
-          {state === "error" && <p className="mt-6 text-center text-[15px] text-muted">{u("Qidirib bo‘lmadi. Internetni tekshiring.")}</p>}
-          {state === "done" && rows.length === 0 && <p className="mt-6 text-center text-[15px] text-muted">{u("Hech narsa topilmadi.")}</p>}
-          {state === "done" && rows.map((t) => <CompactRow key={t.id} t={t} onOpen={() => pick(t)} />)}
+        <div className="mt-3 px-5">
+          {state === "loading" && [0, 1].map((i) => <div key={i} className="glass mb-2.5 h-[78px] animate-pulse rounded-[22px]" />)}
+          {state === "error" && <p className="mt-8 text-center text-[15px] text-muted">{u("Qidirib bo‘lmadi. Internetni tekshiring.")}</p>}
+          {state === "done" && rows.length === 0 && <p className="mt-8 text-center text-[15px] text-muted">{u("Hech narsa topilmadi.")}</p>}
+          {state === "done" && rows.length > 0 && <RowList items={rows} onOpen={pick} />}
         </div>
       ) : (
         <>
           {hero
             ? <Hero t={hero} onOpen={() => pick(hero)} />
-            : <p className="mt-10 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
+            : <p className="mt-16 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
 
           {popular.length > 0 && (
-            <Shelf title={u("Eng ko‘p o‘qilgan")}>
-              {popular.map((t, i) => <CoverCard key={t.id} t={t} rank={i + 1} className="w-[148px]" onOpen={() => pick(t)} />)}
+            <Shelf title={u("Eng ko‘p o‘qilgan")} hint={u(byReads ? "Oxirgi 30 kun" : "Eng sevimlilar")}>
+              {popular.map((t, i) => <RankCard key={t.id} t={t} rank={i + 1} onOpen={() => pick(t)} />)}
             </Shelf>
           )}
 
           {newest.length > 0 && (
-            <Shelf title={u("Yangi qo‘shilgan")}>
+            <Shelf title={u("Yangi qo‘shilgan")} hint={u("Yaqinda qo‘shildi")}>
               {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
             </Shelf>
           )}
 
           {quick.length > 0 && (
-            <section className="mt-9 px-5" aria-label={u("3 daqiqada o‘qing")}>
-              <h2 className="text-[18px] font-semibold">{u("3 daqiqada o‘qing")}</h2>
-              <div className="mt-3 grid gap-2.5">{quick.map((t) => <CompactRow key={t.id} t={t} onOpen={() => pick(t)} />)}</div>
+            <section className="mt-11" aria-label={u("3 daqiqada o‘qing")}>
+              <SectionHead title={u("3 daqiqada o‘qing")} hint={u("Bir nafasda")} />
+              <div className="mt-4 px-5"><RowList items={quick} onOpen={pick} /></div>
             </section>
           )}
 
@@ -134,13 +140,18 @@ export function Home() {
           )}
 
           {covered.length > 0 && (
-            <section className="mt-9 px-5" aria-label={u("Hammasi")}>
-              <h2 className="text-[18px] font-semibold">{u("Hammasi")}</h2>
-              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
-                {covered.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+            <section className="mt-11" aria-label={u("Hammasi")}>
+              <SectionHead title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`} />
+              <div className="mt-5 flex gap-3.5 px-5">
+                <div className="min-w-0 flex-1 space-y-6">
+                  {left.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+                </div>
+                <div className="min-w-0 flex-1 space-y-6 pt-10">
+                  {right.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+                </div>
               </div>
               {hasMore && (
-                <button className="glass mx-auto mt-6 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
+                <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
               )}
             </section>
           )}
