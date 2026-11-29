@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as api from "./lib/api";
-import { slideUrls, type Slide } from "./lib/slides";
 import type { ContentBlock } from "./lib/content";
 import { toNew, toOld } from "./lib/alphabet";
 import { configured } from "./lib/supabase";
@@ -11,14 +10,14 @@ type Status = "loading" | "ready" | "guest" | "unconfigured";
 type Alpha = "new" | "old";
 /** id bo‘lsa tahrirlash, bo‘lmasa yangi joylash. */
 export type PublishInput =
-  | { kind: "thought"; id?: number; category: api.Category; title: string; body: string; format?: api.Thought["format"]; blocks?: ContentBlock[] | null; slides?: Slide[] | null; imageUrl?: string | null; oldImageUrl?: string | null; oldSlides?: Slide[] | null; oldBlocks?: ContentBlock[] | null }
-  | { kind: "short"; id?: number; category: api.Category; quote: string; tone: api.Short["tone"]; videoUrl: string | null; oldVideoUrl?: string | null; slides?: Slide[] | null; oldSlides?: Slide[] | null };
+  | { kind: "thought"; id?: number; category: api.Category; title: string; body: string; format?: api.Thought["format"]; blocks?: ContentBlock[] | null; imageUrl?: string | null; oldImageUrl?: string | null; oldBlocks?: ContentBlock[] | null }
+  | { kind: "short"; id?: number; category: api.Category; quote: string; tone: api.Short["tone"]; videoUrl: string | null; oldVideoUrl?: string | null; cards?: string[] | null; header?: string | null; source_title?: string | null; source_author?: string | null; source_url?: string | null };
 
 export type ComposerState =
   | null
   | { mode: "new" }
-  | { mode: "edit"; kind: "thought"; id: number; category: api.Category; title: string; body: string; image_url?: string | null; format?: api.Thought["format"]; blocks?: ContentBlock[] | null; slides?: Slide[] | null }
-  | { mode: "edit"; kind: "short"; id: number; category: api.Category; quote: string; tone: api.Short["tone"]; video_url: string | null; slides: Slide[] | null };
+  | { mode: "edit"; kind: "thought"; id: number; category: api.Category; title: string; body: string; image_url?: string | null; format?: api.Thought["format"]; blocks?: ContentBlock[] | null }
+  | { mode: "edit"; kind: "short"; id: number; category: api.Category; quote: string; tone: api.Short["tone"]; video_url: string | null; cards?: string[] | null; header?: string | null; source_title?: string | null; source_author?: string | null; source_url?: string | null };
 
 type Store = {
   status: Status;
@@ -189,12 +188,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (p.kind === "thought") {
         // image_url faqat rasm bor (yoki olib tashlanayotgan) bo‘lsa yuboriladi: 0008 migratsiyasisiz ham eski yozish ishlayveradi.
         const withImg = p.imageUrl || p.oldImageUrl ? { image_url: p.imageUrl ?? null } : {};
-        const body = { category: p.category, title: p.title, body: p.body, format: p.format ?? "article" as const, blocks: p.blocks ?? null, slides: p.slides ?? null, ...withImg };
+        const body = { category: p.category, title: p.title, body: p.body, format: p.format ?? "article" as const, blocks: p.blocks ?? null, ...withImg };
         if (p.id) await api.updateThought(p.id, body);
         else await api.createThought(profile.id, body);
         if (p.oldImageUrl && p.oldImageUrl !== p.imageUrl) void api.removeVideo(p.oldImageUrl);
-        const keepSlides = new Set(slideUrls(p.slides));
-        slideUrls(p.oldSlides).filter((x) => !keepSlides.has(x)).forEach((x) => void api.removeVideo(x));
         const keepBlocks = new Set((p.blocks ?? []).filter((b) => b.type === "image" && b.url).map((b) => b.url!));
         (p.oldBlocks ?? []).filter((b) => b.type === "image" && b.url && !keepBlocks.has(b.url)).forEach((b) => void api.removeVideo(b.url!));
         const rows = await api.getFeed();
@@ -202,12 +199,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setThoughts(rows);
         setHasMore(rows.length >= api.PAGE);
       } else {
-        const body = { category: p.category, quote: p.quote, tone: p.tone, video_url: p.videoUrl, slides: p.slides?.length ? p.slides : null };
+        const body = { category: p.category, quote: p.quote, tone: p.tone, video_url: p.videoUrl, cards: p.cards?.length ? p.cards : null, header: p.header ?? null, source_title: p.source_title ?? null, source_author: p.source_author ?? null, source_url: p.source_url ?? null };
         if (p.id) await api.updateShort(p.id, body);
         else await api.createShort(body);
         if (p.oldVideoUrl && p.oldVideoUrl !== p.videoUrl) void api.removeVideo(p.oldVideoUrl);
-        const keep = new Set(slideUrls(p.slides));
-        slideUrls(p.oldSlides).filter((x) => !keep.has(x)).forEach((x) => void api.removeVideo(x));
         setShorts(await api.getShorts());
       }
       haptic.ok();
@@ -216,7 +211,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       haptic.err();
       const m = e instanceof Error ? e.message : "";
-      flash(/category_check/.test(m) ? "Bazada 0006_categories.sql ishga tushirilmagan" : /image_url/.test(m) ? "Bazada 0008_thought_image.sql ishga tushirilmagan" : /format|blocks|column.*slides/i.test(m) ? "Bazada 0010_editorial_thoughts.sql migratsiyasini ishga tushiring" : /slides/.test(m) ? "Bazada 0009_slides.sql ishga tushirilmagan" : `Saqlab bo‘lmadi${m ? ": " + m : ""}`.slice(0, 140));
+      flash(/category_check/.test(m) ? "Bazada 0006_categories.sql ishga tushirilmagan" : /image_url/.test(m) ? "Bazada 0008_thought_image.sql ishga tushirilmagan" : /format|blocks/i.test(m) ? "Bazada 0010_editorial_thoughts.sql migratsiyasini ishga tushiring" : /cards|header|source_/.test(m) ? "Bazada 0011_cards.sql ishga tushirilmagan" : `Saqlab bo‘lmadi${m ? ": " + m : ""}`.slice(0, 140));
       return false;
     }
   };
@@ -228,14 +223,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const oldThought = thoughts.find((x) => x.id === id);
         await api.deleteThought(id);
         void api.removeVideo(oldThought?.image_url ?? null);
-        slideUrls(oldThought?.slides).forEach((x) => void api.removeVideo(x));
         (oldThought?.blocks ?? []).filter((b) => b.type === "image" && b.url).forEach((b) => void api.removeVideo(b.url!));
         setThoughts((v) => v.filter((x) => x.id !== id));
       } else {
         const old = shorts.find((x) => x.id === id);
         await api.deleteShort(id);
         void api.removeVideo(old?.video_url ?? null);
-        slideUrls(old?.slides).forEach((x) => void api.removeVideo(x));
         setShorts((v) => v.filter((x) => x.id !== id));
       }
       haptic.ok();

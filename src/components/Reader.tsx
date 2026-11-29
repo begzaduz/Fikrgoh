@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import { proxied, type Thought } from "../lib/api";
 import { useApp } from "../store";
 import { catLabel, ReactionBar } from "./ThoughtCard";
-import { SlideDeck } from "./SlideCanvas";
 
 /** O‘qish tezligi (so‘z/daqiqa): kartaning vaqti shundan hisoblanadi. Tezroq o‘tishi uchun oshiring. */
 const WPM = 120;
@@ -211,27 +210,7 @@ function EditorialReader({ t, onClose }: { t: Thought; onClose: () => void }) {
   );
 }
 
-function SlideThoughtReader({ t, onClose }: { t: Thought; onClose: () => void }) {
-  const { u, c } = useApp();
-  return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black text-white" role="dialog" aria-modal="true" aria-label={c(t.title)}>
-      <div className="relative h-full w-full max-w-[560px] overflow-hidden">
-        <SlideDeck slides={t.slides ?? []} c={c}/>
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/55 to-transparent px-5 pb-8 pt-[calc(12px+var(--safe-top))]">
-          <button className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-black/35" onClick={onClose} aria-label={u("Orqaga")}><ArrowLeft size={20}/></button>
-          <span className="max-w-[65%] truncate text-right text-xs font-semibold">{c(t.title)}</span>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 to-transparent px-5 pb-[calc(18px+env(safe-area-inset-bottom,0px))] pt-10">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/70">{catLabel(t.category, u, c)}</p>
-          <ReactionBar t={t}/>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Reader({ t, onClose }: { t: Thought; onClose: () => void }) {
-  if (t.format === "slides" && t.slides?.length) return <SlideThoughtReader t={t} onClose={onClose}/>;
   if (t.blocks?.length) return <EditorialReader t={t} onClose={onClose}/>;
   return <TimedReader t={t} onClose={onClose}/>;
 }
