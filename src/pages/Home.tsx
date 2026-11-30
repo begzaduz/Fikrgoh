@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
-import { CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
+import { CoverCard, Hero, Panel, RankCard, RowList } from "../components/Covers";
 import { Reader } from "../components/Reader";
 import { Wordmark } from "../components/Wordmark";
 import { getFeed, type Thought } from "../lib/api";
@@ -115,34 +115,32 @@ export function Home() {
             : <p className="mt-16 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
 
           {popular.length > 0 && (
-            <Shelf title={u("Eng ko‘p o‘qilgan")} hint={u(byReads ? "Oxirgi 30 kun" : "Eng sevimlilar")}>
-              {popular.map((t, i) => <RankCard key={t.id} t={t} rank={i + 1} onOpen={() => pick(t)} />)}
-            </Shelf>
+            <Panel tone="night" no="01" title={u("Eng ko‘p o‘qilgan")} hint={u(byReads ? "Oxirgi 30 kun" : "Eng sevimlilar")}>
+              {popular.map((t, i) => <RankCard key={t.id} t={t} rank={i + 1} plank onOpen={() => pick(t)} />)}
+            </Panel>
           )}
 
           {newest.length > 0 && (
-            <Shelf title={u("Yangi qo‘shilgan")} hint={u("Yaqinda qo‘shildi")}>
-              {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
-            </Shelf>
+            <Panel tone="deep" no="02" title={u("Yangi qo‘shilgan")} hint={u("Yaqinda qo‘shildi")}>
+              {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" plank onOpen={() => pick(t)} />)}
+            </Panel>
           )}
 
           {quick.length > 0 && (
-            <section className="mt-11" aria-label={u("3 daqiqada o‘qing")}>
-              <SectionHead title={u("3 daqiqada o‘qing")} hint={u("Bir nafasda")} />
-              <div className="mt-4 px-5"><RowList items={quick} onOpen={pick} /></div>
-            </section>
+            <Panel row={false} no="03" title={u("3 daqiqada o‘qing")} hint={u("Bir nafasda")}>
+              <RowList items={quick} onOpen={pick} />
+            </Panel>
           )}
 
           {saved.length > 0 && (
-            <Shelf title={u("Siz saqlaganlar")}>
-              {saved.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
-            </Shelf>
+            <Panel tone="deep" no="04" title={u("Siz saqlaganlar")}>
+              {saved.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" plank onOpen={() => pick(t)} />)}
+            </Panel>
           )}
 
           {covered.length > 0 && (
-            <section className="mt-11" aria-label={u("Hammasi")}>
-              <SectionHead title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`} />
-              <div className="mt-5 flex gap-3.5 px-5">
+            <Panel row={false} no="05" title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`}>
+              <div className="flex gap-3.5">
                 <div className="min-w-0 flex-1 space-y-6">
                   {left.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
                 </div>
@@ -153,7 +151,7 @@ export function Home() {
               {hasMore && (
                 <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
               )}
-            </section>
+            </Panel>
           )}
         </>
       )}
