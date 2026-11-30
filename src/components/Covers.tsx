@@ -130,7 +130,7 @@ export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
           <span aria-hidden="true" className="plank absolute -left-[18%] -right-[18%] top-full" />
           <Admin t={t} />
         </motion.div>
-        <h2 className="mx-auto mt-10 max-w-[400px text-balance text-center font-display text-[32px] leading-[1.1]">{c(t.title)}</h2>
+        <h2 className="mx-auto mt-10 max-w-[400px] text-balance text-center font-display text-[32px] leading-[1.1]">{c(t.title)}</h2>
         <p className="mt-2.5 text-center text-[13px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</p>
         <div className="mt-5 flex items-center justify-center gap-2.5">
           <button onClick={onOpen} className="flex min-h-[50px] items-center gap-2 rounded-full bg-clay px-8 text-[15px] font-bold text-onclay shadow-lg">
