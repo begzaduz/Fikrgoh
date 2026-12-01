@@ -62,7 +62,7 @@ export default function App() {
           </header>
         )}
         <main className="min-h-0 flex-1 overflow-y-auto">
-          {tab === "home" ? <Home /> : tab === "shorts" ? <Shorts /> : tab === "saved" ? <Saved onOpen={() => setTab("home")} /> : <Profile />}
+          {tab === "home" ? <Home onProfile={() => setTab("profile")} /> : tab === "shorts" ? <Shorts /> : tab === "saved" ? <Saved onOpen={() => setTab("home")} /> : <Profile />}
         </main>
         {canWrite && tab === "home" && !composer && (
           <button onClick={() => setComposer({ mode: "new" })} aria-label={u("Yangi fikr")} title={u("Yangi fikr")}
