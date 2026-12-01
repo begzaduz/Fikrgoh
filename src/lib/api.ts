@@ -69,8 +69,12 @@ const norm = (rows: Thought[]): Thought[] =>
   rows.map((t) => ({ ...t, format: t.format === "quick" ? "quick" : "article", blocks: cleanBlocks(t.blocks), reads: t.reads === undefined ? undefined : Number(t.reads) }));
 
 /** offset > 0 bo‘lsa 0005_feed_offset.sql kerak; birinchi sahifa eski bazada ham ishlaydi. */
-export const getFeed = async (q = "", offset = 0): Promise<Thought[]> =>
-  norm(must(await supabase.rpc("feed", { p_q: q || null, p_limit: PAGE, ...(offset > 0 ? { p_offset: offset } : {}) })) as Thought[]);
+export const getFeed = async (q = "", offset = 0, category = ""): Promise<Thought[]> =>
+  norm(must(await supabase.rpc("feed", {
+    p_q: q || null, p_limit: PAGE,
+    ...(offset > 0 ? { p_offset: offset } : {}),
+    ...(category ? { p_category: category } : {}),
+  })) as Thought[]);
 
 /** Eng ko‘p o‘qilganlar (0012_top_thoughts.sql). Funksiya hali yo‘q bo‘lsa bo‘sh qaytadi: bosh sahifa o‘zi zaxira tuzadi. */
 export const getTop = async (): Promise<Thought[]> => {
