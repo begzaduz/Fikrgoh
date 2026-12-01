@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, X, Sparkles, Clock3, ArrowRight } from "lucide-react";
+import { Check, ChevronRight, Flame, Search, Target, X, Sparkles, Clock3, ArrowRight } from "lucide-react";
 import { CoverCard, Hero, Panel, RowList } from "../components/Covers";
+import { catLabel } from "../components/ThoughtCard";
 import { Reader } from "../components/Reader";
 import { Wordmark } from "../components/Wordmark";
 import { getFeed, type Thought } from "../lib/api";
@@ -10,19 +11,22 @@ import { useApp } from "../store";
 /** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi. */
 let heroId: number | null = null;
 
-export function Home() {
-  const { thoughts, top, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, history, u, c } = useApp();
+export function Home({ onProfile }: { onProfile: () => void }) {
+  const { thoughts, top, stats, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, history, u, c } = useApp();
   const [openId, setOpenId] = useState<number | null>(null);
   const [searchOn, setSearchOn] = useState(false);
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Thought[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [cat, setCat] = useState<string | null>(null);
+  const [catRows, setCatRows] = useState<Thought[] | null>(null);
   const seq = useRef(0);
   const term = q.trim();
   const searching = term.length >= 2;
   const open = thoughts.find((t) => t.id === openId) ?? null;
 
   const covered = useMemo(() => thoughts.filter((t) => t.image_url), [thoughts]);
+  const topics = useMemo(() => [...new Set(covered.map((t) => t.category))], [covered]);
   const hero = useMemo(() => {
     const cur = covered.find((t) => t.id === heroId);
     if (cur) return cur;
@@ -34,6 +38,15 @@ export function Home() {
     heroId = pick.id;
     return pick;
   }, [covered, history]);
+
+  useEffect(() => {
+    if (!cat) { setCatRows(null); return; }
+    let live = true;
+    getFeed("", 0, cat)
+      .then((r) => live && setCatRows(r.filter((t) => t.image_url)))
+      .catch(() => live && setCatRows([]));
+    return () => { live = false; };
+  }, [cat]);
 
   const popular = useMemo(() => (top.length ? top : [...covered].sort((a, b) => b.likes - a.likes)).slice(0, 10), [top, covered]);
   const newest = useMemo(() => [...covered].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10), [covered]);
@@ -98,7 +111,14 @@ export function Home() {
         ) : (
           <>
             <Wordmark spinStar className="h-[30px] w-auto" />
-            <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass ml-auto flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
+            <div className="ml-auto flex items-center gap-2">
+              <button onClick={onProfile} aria-label={u("Ketma-ket kun")}
+                className="glass flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold">
+                <Flame size={18} className={stats?.today ? "text-spark" : "text-muted"} fill={stats?.today ? "currentColor" : "none"} aria-hidden="true" />
+                {stats?.streak ?? 0}
+              </button>
+              <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
+            </div>
           </>
         )}
       </header>
@@ -112,22 +132,48 @@ export function Home() {
         </div>
       ) : (
         <>
-          <section className="mx-3 mt-3 rounded-[26px] border border-clay/25 bg-[color-mix(in_srgb,var(--clay)_9%,var(--paper))] px-4 py-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-clay">
-              <Sparkles size={14} /> {u("Bugungi kashfiyot")}
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-[19px] font-semibold leading-tight">{u("Bugun yangi bir fikr bilan tanishing")}</h2>
-                <p className="mt-1 text-[13px] text-muted">{u("Siz uchun tanlangan materialni o‘qing")}</p>
+          {stats && hero && (
+            <button onClick={() => pick(hero)} className="glass mx-5 mt-2 flex w-[calc(100%-40px)] items-center gap-3 rounded-[20px] px-4 py-3 text-left">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${stats.today ? "bg-clay text-onclay" : "bg-sand text-spark"}`}>
+                {stats.today ? <Check size={18} strokeWidth={3} /> : <Target size={18} />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{u("Bugungi birinchi qadam")}</span>
+                <span className="block text-[15px] font-semibold">{stats.today ? u("Bugun o‘qildi") : u("Bugun 1 ta fikr o‘qing")}</span>
+              </span>
+              <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
+            </button>
+          )}
+
+          {hero
+            ? <Hero t={hero} onOpen={() => pick(hero)} />
+            : <p className="mt-16 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
+
+          {topics.length > 1 && (
+            <section className="mt-8" aria-label={u("Yo‘nalishlar")}>
+              <Panel title={u("Yo‘nalishlar")} />
+              <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="group">
+                {topics.map((k) => (
+                  <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
+                    className={`min-h-[40px] shrink-0 rounded-full px-4 text-[13px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
+                    {catLabel(k, u, c)}
+                  </button>
+                ))}
               </div>
-              <ArrowRight size={21} className="shrink-0 text-clay" />
+            </section>
+          )}
+
+          {cat ? (
+            <div className="mt-5 px-5">
+              {catRows === null
+                ? <div className="glass h-[78px] animate-pulse rounded-[22px]" />
+                : catRows.length
+                  ? <RowList items={catRows} onOpen={pick} />
+                  : <p className="text-center text-[15px] text-muted">{u("Hozircha fikr yo‘q.")}</p>}
             </div>
-          </section>
-
-          {hero && <Hero t={hero} onOpen={() => pick(hero)} />}
-
-          {continueReading.length > 0 && (
+          ) : (
+            <>
+              {continueReading.length > 0 && (
             <Panel title={u("Davom ettiring")} hint={u("Oxirgi o‘qigan materiallaringiz")} no="01">
               {continueReading.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
             </Panel>
@@ -170,6 +216,10 @@ export function Home() {
               </div>
               {hasMore && <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>}
             </Panel>
+          )}
+        </>
+      )}
+            </>
           )}
         </>
       )}
