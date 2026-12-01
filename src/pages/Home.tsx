@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronRight, Flame, Search, Target, X, Sparkles, Clock3, ArrowRight } from "lucide-react";
-import { CoverCard, Hero, Panel, RowList } from "../components/Covers";
-import { catLabel } from "../components/ThoughtCard";
+import { Check, ChevronRight, Flame, Search, Target, X } from "lucide-react";
+import { CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
+import { catLabel } from "../components/ThoughtCard";
 import { Wordmark } from "../components/Wordmark";
 import { getFeed, type Thought } from "../lib/api";
 import { tg } from "../lib/tg";
 import { useApp } from "../store";
 
-/** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi. */
+/** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi, tablar almashganda o‘zgarmaydi (qayta ochilganda yangisi). */
 let heroId: number | null = null;
 
 export function Home({ onProfile }: { onProfile: () => void }) {
@@ -25,8 +25,10 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   const searching = term.length >= 2;
   const open = thoughts.find((t) => t.id === openId) ?? null;
 
+  // Faqat muqovasi bor fikrlar bosh sahifada chiqadi.
   const covered = useMemo(() => thoughts.filter((t) => t.image_url), [thoughts]);
   const topics = useMemo(() => [...new Set(covered.map((t) => t.category))], [covered]);
+
   const hero = useMemo(() => {
     const cur = covered.find((t) => t.id === heroId);
     if (cur) return cur;
@@ -39,36 +41,15 @@ export function Home({ onProfile }: { onProfile: () => void }) {
     return pick;
   }, [covered, history]);
 
-  useEffect(() => {
-    if (!cat) { setCatRows(null); return; }
-    let live = true;
-    getFeed("", 0, cat)
-      .then((r) => live && setCatRows(r.filter((t) => t.image_url)))
-      .catch(() => live && setCatRows([]));
-    return () => { live = false; };
-  }, [cat]);
+  const byReads = top.length > 0;
+  const popular = useMemo(() => (byReads ? top : [...covered].sort((a, b) => b.likes - a.likes).slice(0, 10)).slice(0, 8), [top, covered, byReads]);
+  const newest = useMemo(() => covered.slice(0, 10), [covered]);
+  const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
+  const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
+  const left = useMemo(() => covered.filter((_, i) => i % 2 === 0), [covered]);
+  const right = useMemo(() => covered.filter((_, i) => i % 2 === 1), [covered]);
 
-  const popular = useMemo(() => (top.length ? top : [...covered].sort((a, b) => b.likes - a.likes)).slice(0, 10), [top, covered]);
-  const newest = useMemo(() => [...covered].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10), [covered]);
-  const continueReading = useMemo(() => {
-    const seen = new Set<number>();
-    return history.flatMap((h) => {
-      if (seen.has(h.thought_id)) return [];
-      seen.add(h.thought_id);
-      const found = thoughts.find((t) => t.id === h.thought_id && t.image_url);
-      return found ? [found] : [];
-    }).slice(0, 8);
-  }, [history, thoughts]);
-  const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 8), [covered]);
-  const categories = useMemo(() => {
-    const groups = new Map<string, Thought[]>();
-    for (const t of covered) {
-      const key = t.category?.trim() || "Boshqa";
-      groups.set(key, [...(groups.get(key) ?? []), t]);
-    }
-    return [...groups.entries()].filter(([, items]) => items.length >= 2).slice(0, 6);
-  }, [covered]);
-
+  // Qidiruv: yozganingiz sari natijalar chiqadi.
   useEffect(() => {
     const id = ++seq.current;
     if (term.length < 2) { setRows([]); setState("idle"); return; }
@@ -81,11 +62,28 @@ export function Home({ onProfile }: { onProfile: () => void }) {
     return () => window.clearTimeout(t);
   }, [term]);
 
+  // Yo‘nalish tanlanganda shu mavzudagi fikrlar bazadan olinadi (lentadagi 30 tadan ko‘p bo‘lishi mumkin).
+  useEffect(() => {
+    if (!cat) { setCatRows(null); return; }
+    let live = true;
+    setCatRows(null);
+    getFeed("", 0, cat)
+      .then((r) => { if (live) setCatRows(r.filter((t) => t.image_url)); })
+      .catch(() => { if (live) setCatRows([]); });
+    return () => { live = false; };
+  }, [cat]);
+
   const pick = (t: Thought) => { injectThought(t); setOpenId(t.id); };
+
+  // Boshqa sahifadan so‘ralgan fikrni ochish (Saqlanganlar).
   useEffect(() => {
     if (pendingOpen !== null) { setOpenId(pendingOpen); clearOpen(); }
   }, [pendingOpen, clearOpen]);
+
+  // Fikr ochilganda o‘qilgan deb yoziladi (profil: ketma-ket kunlar, belgilar).
   useEffect(() => { if (openId !== null) markRead(openId); }, [openId, markRead]);
+
+  // Telegram "Orqaga" tugmasi
   useEffect(() => {
     const back = tg()?.BackButton;
     if (!back || !open) return;
@@ -96,11 +94,13 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   }, [open]);
 
   if (open) return <Reader t={open} onClose={() => setOpenId(null)} />;
+
   const closeSearch = () => { setQ(""); setSearchOn(false); };
 
   return (
     <div className="pb-10">
-      <header className="sticky top-0 z-20 flex min-h-[58px] items-center gap-3 bg-[color-mix(in_srgb,var(--paper)_78%,transparent)] px-5 pb-2 pt-[calc(8px+var(--safe-top))] backdrop-blur-xl">
+      {/* Sarlavha: logo chapda; o‘ngda ketma-ket kun va qidiruv. Aylantirganda tepada qoladi. */}
+      <header className="sticky top-0 z-20 flex min-h-[56px] items-center gap-3 bg-[color-mix(in_srgb,var(--paper)_70%,transparent)] px-5 pb-2 pt-[calc(8px+var(--safe-top))] backdrop-blur-xl">
         {searchOn ? (
           <label className="glass flex h-[46px] min-w-0 flex-1 items-center gap-3 rounded-full pl-4 pr-1.5 focus-within:border-clay">
             <Search size={18} className="shrink-0 text-muted" aria-hidden="true" />
@@ -132,6 +132,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
         </div>
       ) : (
         <>
+          {/* Bugungi birinchi qadam: bosim yo‘q, yumshoq yo‘l-yo‘riq. */}
           {stats && hero && (
             <button onClick={() => pick(hero)} className="glass mx-5 mt-2 flex w-[calc(100%-40px)] items-center gap-3 rounded-[20px] px-4 py-3 text-left">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${stats.today ? "bg-clay text-onclay" : "bg-sand text-spark"}`}>
@@ -151,8 +152,8 @@ export function Home({ onProfile }: { onProfile: () => void }) {
 
           {topics.length > 1 && (
             <section className="mt-8" aria-label={u("Yo‘nalishlar")}>
-              <h2 className="px-5 text-[18px] font-semibold tracking-tight">{u("Yo‘nalishlar")}</h2>
-              <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="group">
+              <SectionHead title={u("Yo‘nalishlar")} />
+              <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="group" aria-label={u("Yo‘nalishlar")}>
                 {topics.map((k) => (
                   <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
                     className={`min-h-[40px] shrink-0 rounded-full px-4 text-[13px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
@@ -167,58 +168,53 @@ export function Home({ onProfile }: { onProfile: () => void }) {
             <div className="mt-5 px-5">
               {catRows === null
                 ? <div className="glass h-[78px] animate-pulse rounded-[22px]" />
-                : catRows.length
+                : catRows.length > 0
                   ? <RowList items={catRows} onOpen={pick} />
                   : <p className="text-center text-[15px] text-muted">{u("Hozircha fikr yo‘q.")}</p>}
             </div>
           ) : (
             <>
-              {continueReading.length > 0 && (
-            <Panel title={u("Davom ettiring")} hint={u("Oxirgi o‘qigan materiallaringiz")} no="01">
-              {continueReading.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
-            </Panel>
-          )}
+              {popular.length > 0 && (
+                <Shelf title={u("Eng ko‘p o‘qilgan")} hint={u(byReads ? "Oxirgi 30 kun" : "Eng sevimlilar")}>
+                  {popular.map((t, i) => <RankCard key={t.id} t={t} rank={i + 1} onOpen={() => pick(t)} />)}
+                </Shelf>
+              )}
 
-          {popular.length > 0 && (
-            <Panel tone="night" no="02" title={u("Siz uchun tanlandi")} hint={u("Ommabop va ko‘p o‘qilgan fikrlar")}>
-              {popular.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" plank onOpen={() => pick(t)} />)}
-            </Panel>
-          )}
+              {newest.length > 0 && (
+                <Shelf title={u("Yangi qo‘shilgan")} hint={u("Yaqinda qo‘shildi")}>
+                  {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
+                </Shelf>
+              )}
 
-          {newest.length > 0 && (
-            <Panel tone="deep" no="03" title={u("Yangi materiallar")} hint={u("Fikrgoh kutubxonasiga yaqinda qo‘shildi")}>
-              {newest.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" plank onOpen={() => pick(t)} />)}
-            </Panel>
-          )}
+              {quick.length > 0 && (
+                <section className="mt-11" aria-label={u("3 daqiqada o‘qing")}>
+                  <SectionHead title={u("3 daqiqada o‘qing")} hint={u("Bir nafasda")} />
+                  <div className="mt-4 px-5"><RowList items={quick} onOpen={pick} /></div>
+                </section>
+              )}
 
-          {categories.map(([category, items], i) => (
-            <Panel key={category} no={String(i + 4).padStart(2, "0")} title={c(category)} hint={u("Yo‘nalish bo‘yicha tanlangan materiallar")}>
-              {items.slice(0, 8).map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
-            </Panel>
-          ))}
+              {saved.length > 0 && (
+                <Shelf title={u("Siz saqlaganlar")}>
+                  {saved.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
+                </Shelf>
+              )}
 
-          {quick.length > 0 && (
-            <Panel row={false} no="10" title={u("Qisqa mutolaa")} hint={u("3 daqiqagacha o‘qiladigan fikrlar")}>
-              <div className="mb-3 flex items-center gap-2 text-[12px] text-muted"><Clock3 size={14} /> {u("Vaqtingiz kam bo‘lsa")}</div>
-              <RowList items={quick} onOpen={pick} />
-            </Panel>
-          )}
-
-          {covered.length > 0 && (
-            <Panel row={false} no="11" title={u("Kutubxonani kashf eting")} hint={u("Barcha materiallar")}>
-              <div className="flex gap-3.5">
-                <div className="min-w-0 flex-1 space-y-6">
-                  {covered.filter((_, i) => i % 2 === 0).map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
-                </div>
-                <div className="min-w-0 flex-1 space-y-6 pt-10">
-                  {covered.filter((_, i) => i % 2 === 1).map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
-                </div>
-              </div>
-              {hasMore && <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>}
-            </Panel>
-          )}
-        </>
-      )}
+              {covered.length > 0 && (
+                <section className="mt-11" aria-label={u("Hammasi")}>
+                  <SectionHead title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`} />
+                  <div className="mt-5 flex gap-3.5 px-5">
+                    <div className="min-w-0 flex-1 space-y-6">
+                      {left.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-6 pt-10">
+                      {right.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
+                    </div>
+                  </div>
+                  {hasMore && (
+                    <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
+                  )}
+                </section>
+              )}
             </>
           )}
         </>
