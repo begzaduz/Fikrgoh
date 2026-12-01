@@ -151,7 +151,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
 
           {topics.length > 1 && (
             <section className="mt-8" aria-label={u("Yo‘nalishlar")}>
-              <Panel title={u("Yo‘nalishlar")} />
+              <h2 className="px-5 text-[18px] font-semibold tracking-tight">{u("Yo‘nalishlar")}</h2>
               <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="group">
                 {topics.map((k) => (
                   <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
