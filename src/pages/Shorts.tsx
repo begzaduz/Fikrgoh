@@ -19,7 +19,7 @@ const soft = { background: "color-mix(in srgb, currentColor 16%, transparent)" }
 const strong = { background: "color-mix(in srgb, currentColor 32%, transparent)" } as const;
 
 function ShortCard({ s }: { s: Short }) {
-  const { u, c, canWrite, setComposer, remove, reactShort } = useApp();
+  const { u, c, canWrite, setComposer, remove } = useApp();
   const box = useRef<HTMLElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
@@ -75,12 +75,6 @@ function ShortCard({ s }: { s: Short }) {
       )}
 
       <div className="absolute bottom-8 right-4 z-10 flex flex-col items-center gap-4">
-        <div className="flex flex-col items-center gap-1">
-          <button className={btn} style={s.liked ? strong : soft} aria-label={u("Yoqtirish")} aria-pressed={s.liked} onClick={() => reactShort(s)}>
-            <Heart size={24} fill={s.liked ? "currentColor" : "none"} />
-          </button>
-          <span className="min-h-[16px] text-[12px] font-semibold opacity-90">{s.likes > 0 ? s.likes : ""}</span>
-        </div>
         <button className={btn} style={soft} aria-label={u("Ulashish")} onClick={() => share(s.quote ? c(s.quote) : "fikrgoh", s.id)}>
           <Send size={22} />
         </button>
