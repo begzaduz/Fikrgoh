@@ -9,11 +9,7 @@ const PAPER = ["#f3f0e9", "#eeece5", "#f2eee8", "#eaece8", "#f1ede7", "#eeedf0"]
 const INK = "#202638";
 const MUTED = "#777b83";
 
-/**
- * Editorial sahifa: har bir fikr alohida kitob sahifasidek ko‘rinadi.
- * Chap/o‘ng tomonga surish yoki kartaning chetlarini bosish orqali almashadi.
- * Oxirgi sahifa (mavjud bo‘lsa) — material manbasi.
- */
+/** Minimal editorial cards with topic-neutral abstract artwork and dot pagination. */
 export function CardStack({ s }: { s: Short }) {
   const { u, c } = useApp();
   const reduce = useReducedMotion();
@@ -77,7 +73,9 @@ export function CardStack({ s }: { s: Short }) {
             className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#d9d5cc] px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.18)]"
             style={{ background: bg, color: INK, touchAction: "pan-y" }}
           >
-            <div className="flex items-center justify-between border-b border-[#202638]/15 pb-4">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-20 h-52 w-52 rounded-full opacity-[0.17]"
+              style={{ transform: `rotate(${cur * 23}deg)`, background: "radial-gradient(circle at 35% 35%, #8b806e 0 1px, transparent 2px), radial-gradient(circle at center, transparent 0 35%, #8b806e 35.5% 36%, transparent 36.5% 53%, #8b806e 53.5% 54%, transparent 54.5%), conic-gradient(from 25deg, transparent 0 18%, #b4a58d 18.2% 18.7%, transparent 19% 48%, #b4a58d 48.2% 48.7%, transparent 49%)", backgroundSize: "14px 14px, auto, auto" }} />
+            <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-4">
               <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
               <span className="text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: MUTED }}>
                 {source ? u("Manba") : u("Qisqa fikr")}
@@ -85,7 +83,7 @@ export function CardStack({ s }: { s: Short }) {
             </div>
 
             {source ? (
-              <div className="flex flex-1 flex-col justify-center">
+              <div className="relative z-[1] flex flex-1 flex-col justify-center">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: MUTED }}>{u("Foydalanilgan manba")}</span>
                 <p className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-balance">{c(s.source_title!)}</p>
                 {s.source_author && <p className="mt-3 text-[15px]" style={{ color: MUTED }}>{c(s.source_author)}</p>}
@@ -100,31 +98,28 @@ export function CardStack({ s }: { s: Short }) {
                 )}
               </div>
             ) : (
-              <div className="flex flex-1 flex-col justify-center py-8">
-                <span className="mb-5 text-[11px] font-medium uppercase tracking-[0.18em]" style={{ color: MUTED }}>
-                  {String(cur + 1).padStart(2, "0")} <span className="mx-2 opacity-40">/</span> {String(texts.length).padStart(2, "0")}
-                </span>
+              <div className="relative z-[1] flex flex-1 flex-col justify-center py-8">
                 <p className={`font-display font-semibold leading-[1.22] tracking-[-0.035em] text-balance ${long ? "text-[25px]" : "text-[30px]"}`}>
                   {c(texts[cur] ?? "")}
                 </p>
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-[#202638]/15 pt-4">
+            <div className="relative z-[1] flex items-center justify-between border-t border-[#202638]/15 pt-4">
               <span className="text-[10px] font-medium uppercase tracking-[0.15em]" style={{ color: MUTED }}>
                 {c(s.header || u("Bir fikr, bir qarash"))}
               </span>
-              <span className="font-display text-[18px]" style={{ color: MUTED }}>{String(cur + 1).padStart(2, "0")}</span>
+              <span className="text-[10px] tracking-[0.12em]" style={{ color: MUTED }}>FIKRGOH / JOURNAL</span>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-center gap-1.5" role="group" aria-label={u("Kartalar")}>
+        <div className="absolute bottom-3 right-5 z-10 flex items-center justify-end gap-2" role="group" aria-label={u("Kartalar")}>
           {Array.from({ length: total }, (_, k) => (
             <button key={k} type="button" onClick={() => go(k)} aria-label={`${u("Karta")} ${k + 1}`} aria-current={k === cur ? "true" : undefined}
-              className="flex h-8 items-center justify-center px-0.5">
-              <span className="block h-[3px] rounded-full transition-all duration-200"
-                style={{ width: k === cur ? 24 : 10, background: "#202638", opacity: k === cur ? 0.8 : 0.2 }} />
+              className="flex h-8 items-center justify-center">
+              <span className="block rounded-full transition-all duration-200"
+                style={{ width: k === cur ? 17 : 6, height: 6, background: "#202638", opacity: k === cur ? 0.85 : 0.24 }} />
             </button>
           ))}
         </div>
