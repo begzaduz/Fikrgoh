@@ -5,7 +5,6 @@ import type { Short } from "../lib/api";
 import { safeUrl } from "../lib/cards";
 import { useApp } from "../store";
 
-const PAPER = ["#f3f0e9", "#eeece5", "#f2eee8", "#eaece8", "#f1ede7", "#eeedf0"];
 const INK = "#202638";
 const MUTED = "#777b83";
 
@@ -22,7 +21,6 @@ export function CardStack({ s }: { s: Short }) {
   const dragged = useRef(false);
   const url = safeUrl(s.source_url);
   const isSrc = (i: number) => hasSrc && i === texts.length;
-  const bg = PAPER[cur % PAPER.length];
 
   const go = (i: number) => {
     if (i < 0 || i > last || i === cur) return;
@@ -70,11 +68,10 @@ export function CardStack({ s }: { s: Short }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: dir * -44 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 }}
-            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#d9d5cc] px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.18)]"
-            style={{ background: bg, color: INK, touchAction: "pan-y" }}
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb] bg-white px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.10)]"
+            style={{ color: INK, touchAction: "pan-y" }}
           >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-20 h-52 w-52 rounded-full opacity-[0.17]"
-              style={{ transform: `rotate(${cur * 23}deg)`, background: "radial-gradient(circle at 35% 35%, #8b806e 0 1px, transparent 2px), radial-gradient(circle at center, transparent 0 35%, #8b806e 35.5% 36%, transparent 36.5% 53%, #8b806e 53.5% 54%, transparent 54.5%), conic-gradient(from 25deg, transparent 0 18%, #b4a58d 18.2% 18.7%, transparent 19% 48%, #b4a58d 48.2% 48.7%, transparent 49%)", backgroundSize: "14px 14px, auto, auto" }} />
+
             <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-4">
               <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
               <span className="text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: MUTED }}>
@@ -105,12 +102,6 @@ export function CardStack({ s }: { s: Short }) {
               </div>
             )}
 
-            <div className="relative z-[1] flex items-center justify-between border-t border-[#202638]/15 pt-4">
-              <span className="text-[10px] font-medium uppercase tracking-[0.15em]" style={{ color: MUTED }}>
-                {c(s.header || u("Bir fikr, bir qarash"))}
-              </span>
-              <span className="text-[10px] tracking-[0.12em]" style={{ color: MUTED }}>FIKRGOH / JOURNAL</span>
-            </div>
           </motion.div>
         </AnimatePresence>
 
