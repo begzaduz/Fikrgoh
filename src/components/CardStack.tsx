@@ -8,7 +8,7 @@ import { useApp } from "../store";
 const INK = "#202638";
 const MUTED = "#777b83";
 
-/** Minimal editorial cards with topic-neutral abstract artwork and dot pagination. */
+/** Compact sticker-like editorial cards with swipe pagination. */
 export function CardStack({ s }: { s: Short }) {
   const { u, c } = useApp();
   const reduce = useReducedMotion();
@@ -39,20 +39,23 @@ export function CardStack({ s }: { s: Short }) {
   const long = !source && (texts[cur]?.length ?? 0) > 125;
 
   return (
-    <div className="absolute inset-0 flex flex-col px-4 pb-5 pt-14">
-      <div className="relative min-h-0 flex-1">
-        <AnimatePresence initial={false} custom={dir}>
+    <div className="absolute inset-0 flex items-center justify-center px-5 pb-2 pt-12">
+      <div className="relative flex h-[70%] min-h-[350px] max-h-[570px] w-full max-w-[520px] items-center justify-center">
+        <div aria-hidden="true" className="absolute inset-x-2 bottom-[-7px] top-[7px] rounded-[30px] border border-white/70 bg-white/35 shadow-[0_12px_28px_rgba(7,12,45,0.14)] rotate-[1.1deg]" />
+        <div aria-hidden="true" className="absolute inset-x-1 bottom-[-3px] top-[3px] rounded-[30px] border border-white/80 bg-[#f7f7f5] shadow-[0_8px_20px_rgba(7,12,45,0.10)] -rotate-[0.6deg]" />
+
+        <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
             key={cur}
             custom={dir}
             drag="x"
             dragDirectionLock
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.32}
+            dragElastic={0.24}
             onDragStart={() => { dragged.current = true; }}
             onDragEnd={(_, info) => {
-              if (info.offset.x < -60 || info.velocity.x < -500) go(cur + 1);
-              else if (info.offset.x > 60 || info.velocity.x > 500) go(cur - 1);
+              if (info.offset.x < -55 || info.velocity.x < -450) go(cur + 1);
+              else if (info.offset.x > 55 || info.velocity.x > 450) go(cur - 1);
               window.setTimeout(() => { dragged.current = false; }, 0);
             }}
             onClick={onTap}
@@ -64,56 +67,51 @@ export function CardStack({ s }: { s: Short }) {
             role="button"
             tabIndex={0}
             aria-label={u("Kartani almashtirish")}
-            initial={{ opacity: 0, x: dir * 44 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: dir * -44 }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 }}
-            className="absolute inset-0 flex flex-col overflow-hidden rounded-[24px] border border-[#e5e7eb] bg-white px-7 pb-6 pt-7 shadow-[0_18px_50px_rgba(12,18,40,0.10)]"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 76, rotate: dir * 2.5, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -62, rotate: dir * -2, scale: 0.97 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28, mass: 0.8 }}
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[29px] border border-white bg-[#fffefa] px-6 pb-7 pt-6 shadow-[0_20px_48px_rgba(9,15,48,0.20),0_3px_8px_rgba(9,15,48,0.08)] sm:px-8 sm:pt-7"
             style={{ color: INK, touchAction: "pan-y" }}
           >
-
-            <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-4">
+            <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
               <span className="text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: MUTED }}>
-                {source ? u("Manba") : u("Qisqa fikr")}
+                {source ? u("Manba") : u("Kitobdan")}
               </span>
             </div>
 
             {source ? (
               <div className="relative z-[1] flex flex-1 flex-col justify-center">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: MUTED }}>{u("Foydalanilgan manba")}</span>
-                <p className="mt-5 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-balance">{c(s.source_title!)}</p>
-                {s.source_author && <p className="mt-3 text-[15px]" style={{ color: MUTED }}>{c(s.source_author)}</p>}
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: MUTED }}>{u("Foydalanilgan manba")}</span>
+                <p className="mt-4 font-display text-[27px] font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-[30px]">{c(s.source_title!)}</p>
+                {s.source_author && <p className="mt-3 text-[14px]" style={{ color: MUTED }}>{c(s.source_author)}</p>}
                 {url && (
                   <a href={url} target="_blank" rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     onPointerDownCapture={(e) => e.stopPropagation()}
-                    className="mt-7 inline-flex min-h-[46px] items-center gap-2 self-start rounded-full px-5 text-[13px] font-semibold text-white"
+                    className="mt-5 inline-flex min-h-[42px] items-center gap-2 self-start rounded-full px-4 text-[12px] font-semibold text-white"
                     style={{ background: INK }}>
-                    {u("Manbani ochish")} <ArrowUpRight size={16} />
+                    {u("Manbani ochish")} <ArrowUpRight size={15} />
                   </a>
                 )}
               </div>
             ) : (
-              <div className="relative z-[1] flex flex-1 flex-col justify-center py-8">
-                <p className={`font-display font-semibold leading-[1.22] tracking-[-0.035em] text-balance ${long ? "text-[25px]" : "text-[30px]"}`}>
+              <div className="relative z-[1] flex flex-1 flex-col justify-center py-5">
+                <p className={`font-display font-medium leading-[1.2] tracking-[-0.04em] text-balance ${long ? "text-[22px] sm:text-[24px]" : "text-[26px] sm:text-[29px]"}`}>
                   {c(texts[cur] ?? "")}
                 </p>
               </div>
             )}
 
+            <div className="pointer-events-none absolute bottom-4 right-5 flex items-center gap-1.5" aria-hidden="true">
+              {Array.from({ length: total }, (_, k) => (
+                <span key={k} className="block rounded-full transition-all duration-200"
+                  style={{ width: k === cur ? 15 : 5, height: 5, background: INK, opacity: k === cur ? 0.82 : 0.22 }} />
+              ))}
+            </div>
           </motion.div>
         </AnimatePresence>
-
-        <div className="absolute bottom-3 right-5 z-10 flex items-center justify-end gap-2" role="group" aria-label={u("Kartalar")}>
-          {Array.from({ length: total }, (_, k) => (
-            <button key={k} type="button" onClick={() => go(k)} aria-label={`${u("Karta")} ${k + 1}`} aria-current={k === cur ? "true" : undefined}
-              className="flex h-8 items-center justify-center">
-              <span className="block rounded-full transition-all duration-200"
-                style={{ width: k === cur ? 17 : 6, height: 6, background: "#202638", opacity: k === cur ? 0.85 : 0.24 }} />
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
