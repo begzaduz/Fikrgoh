@@ -110,7 +110,12 @@ export function Home({ onProfile }: { onProfile: () => void }) {
           </label>
         ) : (
           <>
-            <Wordmark spinStar className="h-[30px] w-auto" />
+            <span className="relative inline-flex items-center">
+              <Wordmark className="relative z-[1] h-[30px] w-auto" />
+              <span className="fg-logo-snow" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, i) => <i key={i} />)}
+              </span>
+            </span>
             <div className="ml-auto flex items-center gap-2">
               <button onClick={onProfile} aria-label={u("Ketma-ket kun")}
                 className="glass flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold">
