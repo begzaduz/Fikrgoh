@@ -114,6 +114,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
               <Wordmark className="relative z-[1] h-[30px] w-auto" />
               <span className="fg-logo-snow" aria-hidden="true">
                 {Array.from({ length: 12 }, (_, i) => <i key={i} />)}
+                <span className="fg-logo-snowcap" />
               </span>
             </span>
             <div className="ml-auto flex items-center gap-2">
