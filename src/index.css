@@ -62,3 +62,46 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .panel-deep { background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--clay) 12%, transparent), color-mix(in srgb, var(--clay) 3%, transparent)); background-size: 160px 160px, auto; border: 1px solid var(--line); }
 .plank { display: block; height: 9px; border-radius: 2px; background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(130,105,80,.38) 45%, rgba(0,0,0,.3)); box-shadow: 0 12px 14px -6px rgba(10,14,40,.5); }
 .pages { background: repeating-linear-gradient(to right, rgba(255,255,255,.75) 0 1px, rgba(0,0,0,.16) 1px 2px); }
+
+
+/* Bosh sahifadagi wordmark ustidan mayin qor yog‘ishi */
+.fg-logo-snow {
+  position: absolute;
+  z-index: 2;
+  inset: -15px -10px -18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fg-logo-snow i {
+  position: absolute;
+  top: -5px;
+  left: calc((var(--flake, 1) * 7.7%) + 1%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 0 4px rgba(255,255,255,.55);
+  opacity: 0;
+  animation: fg-logo-snowfall 3.8s linear infinite;
+}
+.fg-logo-snow i:nth-child(1) { --flake: 1; animation-delay: -.4s; }
+.fg-logo-snow i:nth-child(2) { --flake: 2; animation-delay: -2.1s; width: 2px; height: 2px; }
+.fg-logo-snow i:nth-child(3) { --flake: 3; animation-delay: -1.2s; }
+.fg-logo-snow i:nth-child(4) { --flake: 4; animation-delay: -3.1s; width: 2px; height: 2px; }
+.fg-logo-snow i:nth-child(5) { --flake: 5; animation-delay: -.8s; }
+.fg-logo-snow i:nth-child(6) { --flake: 6; animation-delay: -2.8s; width: 2px; height: 2px; }
+.fg-logo-snow i:nth-child(7) { --flake: 7; animation-delay: -1.7s; }
+.fg-logo-snow i:nth-child(8) { --flake: 8; animation-delay: -3.5s; width: 2px; height: 2px; }
+.fg-logo-snow i:nth-child(9) { --flake: 9; animation-delay: -.2s; }
+.fg-logo-snow i:nth-child(10) { --flake: 10; animation-delay: -2.4s; width: 2px; height: 2px; }
+.fg-logo-snow i:nth-child(11) { --flake: 11; animation-delay: -1.4s; }
+.fg-logo-snow i:nth-child(12) { --flake: 12; animation-delay: -3.8s; width: 2px; height: 2px; }
+@keyframes fg-logo-snowfall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: .78; }
+  85% { opacity: .62; }
+  100% { transform: translate3d(7px, 42px, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-logo-snow i { animation: none; opacity: .35; }
+}
