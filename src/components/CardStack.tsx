@@ -67,12 +67,18 @@ export function CardStack({ s }: { s: Short }) {
             role="button"
             tabIndex={0}
             aria-label={u("Kartani almashtirish")}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 76, rotate: dir * 2.5, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -62, rotate: dir * -2, scale: 0.97 }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28, mass: 0.8 }}
+            initial={reduce
+              ? { opacity: 0 }
+              : { opacity: 0, y: 18, rotateY: dir * 13, rotateZ: dir * 1.2, scale: 0.975 }}
+            animate={{ opacity: 1, y: 0, rotateY: 0, rotateZ: 0, scale: 1 }}
+            exit={reduce
+              ? { opacity: 0 }
+              : { opacity: 0, y: -10, rotateY: dir * -11, rotateZ: dir * -1.1, scale: 0.98 }}
+            transition={reduce
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 260, damping: 25, mass: 0.85 }}
             className="absolute inset-0 flex flex-col overflow-hidden rounded-[29px] border border-white bg-[#fffefa] px-6 pb-7 pt-6 shadow-[0_20px_48px_rgba(9,15,48,0.20),0_3px_8px_rgba(9,15,48,0.08)] sm:px-8 sm:pt-7"
-            style={{ color: INK, touchAction: "pan-y" }}
+            style={{ color: INK, touchAction: "pan-y", transformPerspective: 1100, transformStyle: "preserve-3d" }}
           >
             <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
