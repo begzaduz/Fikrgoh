@@ -41,8 +41,9 @@ export function CardStack({ s }: { s: Short }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center px-5 pb-2 pt-12">
       <div className="relative flex h-[70%] min-h-[350px] max-h-[570px] w-full max-w-[520px] items-center justify-center">
-        <div aria-hidden="true" className="absolute inset-x-2 bottom-[-7px] top-[7px] rounded-[30px] border border-white/70 bg-white/35 shadow-[0_12px_28px_rgba(7,12,45,0.14)] rotate-[1.1deg]" />
-        <div aria-hidden="true" className="absolute inset-x-1 bottom-[-3px] top-[3px] rounded-[30px] border border-white/80 bg-[#f7f7f5] shadow-[0_8px_20px_rgba(7,12,45,0.10)] -rotate-[0.6deg]" />
+        {/* Yuzaga yopishtirilgan stickerning oq kesim konturi va ko‘tarilgan cheti. */}
+        <div aria-hidden="true" className="absolute inset-x-1.5 bottom-[-5px] top-[5px] rounded-[25px_30px_24px_29px] bg-white shadow-[0_16px_32px_rgba(20,27,45,0.16),0_3px_7px_rgba(20,27,45,0.10)] rotate-[0.8deg]" />
+        <div aria-hidden="true" className="absolute inset-x-2 bottom-[-2px] top-[2px] rounded-[24px_29px_23px_28px] border border-[#e9e5dc] bg-[#fffefa] -rotate-[0.35deg]" />
 
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
@@ -69,16 +70,25 @@ export function CardStack({ s }: { s: Short }) {
             aria-label={u("Kartani almashtirish")}
             initial={reduce
               ? { opacity: 0 }
-              : { opacity: 0, y: 18, rotateY: dir * 13, rotateZ: dir * 1.2, scale: 0.975 }}
-            animate={{ opacity: 1, y: 0, rotateY: 0, rotateZ: 0, scale: 1 }}
+              : { opacity: 0, y: 30, x: dir * 12, rotateY: dir * 7, rotateZ: dir * 3.2, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, x: 0, rotateY: 0, rotateZ: -0.45, scale: 1 }}
+            whileDrag={{ scale: 0.975, rotateZ: 1.8, boxShadow: "0 26px 48px rgba(9,15,48,0.24)" }}
             exit={reduce
               ? { opacity: 0 }
-              : { opacity: 0, y: -10, rotateY: dir * -11, rotateZ: dir * -1.1, scale: 0.98 }}
+              : { opacity: 0, y: -26, x: dir * -18, rotateY: dir * -8, rotateZ: dir * -4.5, scale: 0.94 }}
             transition={reduce
               ? { duration: 0 }
               : { type: "spring", stiffness: 260, damping: 25, mass: 0.85 }}
-            className="absolute inset-0 flex flex-col overflow-hidden rounded-[29px] border border-white bg-[#fffefa] px-6 pb-7 pt-6 shadow-[0_20px_48px_rgba(9,15,48,0.20),0_3px_8px_rgba(9,15,48,0.08)] sm:px-8 sm:pt-7"
-            style={{ color: INK, touchAction: "pan-y", transformPerspective: 1100, transformStyle: "preserve-3d" }}
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[22px_28px_23px_29px] border-[5px] border-white px-6 pb-7 pt-6 shadow-[0_13px_27px_rgba(9,15,48,0.13),inset_0_0_0_1px_rgba(80,72,55,0.07)] sm:px-8 sm:pt-7"
+            style={{
+              color: INK,
+              touchAction: "pan-y",
+              transformPerspective: 1100,
+              transformStyle: "preserve-3d",
+              backgroundColor: "#fffdf7",
+              backgroundImage: "radial-gradient(rgba(105,91,68,0.055) 0.55px, transparent 0.7px), linear-gradient(145deg, rgba(255,255,255,0.96), rgba(247,243,233,0.96))",
+              backgroundSize: "5px 5px, 100% 100%",
+            }}
           >
             <div className="relative z-[1] flex items-center justify-between border-b border-[#202638]/15 pb-3">
               <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: MUTED }}>FIKRGOH</span>
