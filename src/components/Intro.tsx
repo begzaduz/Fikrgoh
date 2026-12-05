@@ -49,7 +49,15 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
         aria-hidden="true"
       >
         <path d={LOGO_MAIN} fill="currentColor" fillRule="evenodd" />
-        <path d={LOGO_STAR} fill="#d6b77f" />
+        <motion.path
+          d={LOGO_STAR}
+          fill="#d6b77f"
+          style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          animate={reduce ? { rotate: 0 } : { rotate: [0, 0, 360, 360] }}
+          transition={reduce
+            ? { duration: 0 }
+            : { duration: 7.5, times: [0, 0.72, 0.88, 1], repeat: Infinity, ease: "easeInOut" }}
+        />
       </motion.svg>
     </motion.div>
   );
