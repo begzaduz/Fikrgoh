@@ -94,12 +94,12 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
         viewBox={LOGO_VIEWBOX}
         className="pointer-events-none absolute left-1/2 top-1/2 block overflow-visible"
         style={{ width: LOGO_WIDTH, marginLeft: -135, marginTop: -35, color: "#e2b36f", filter: "drop-shadow(0 0 18px rgba(224,166,91,.7))" }}
-        initial={{ opacity: 0, scale: 0.18, x: -STAR_LANDING_X, rotate: -35 }}
+        initial={{ opacity: 0, scale: 0.18, x: -STAR_LANDING_X * 2.8, rotate: -35 }}
         animate={out
           ? { opacity: 0, scale: 0.7 }
           : reduce
             ? { opacity: 1, scale: 1, x: -STAR_LANDING_X, rotate: 0 }
-            : { opacity: [0, 1, 1, 1], scale: [0.18, 1.08, 1, 1], x: [-STAR_LANDING_X, -STAR_LANDING_X, 0, 0], rotate: [-35, 0, 0, 0] }}
+            : { opacity: [0, 1, 1, 1], scale: [0.18, 2.8, 1, 1], x: [-STAR_LANDING_X * 2.8, -STAR_LANDING_X * 2.8, -STAR_LANDING_X, 0], rotate: [-35, 0, 0, 0] }}
         transition={{ duration: 3.0, times: [0, 0.18, 0.72, 1], ease: EASE }}
         aria-hidden="true"
       >
