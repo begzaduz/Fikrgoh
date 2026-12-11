@@ -39,7 +39,7 @@ export function CoverCard({ t, onOpen, className = "w-[124px]", admin = false, p
           <Cover t={t} />
           {plank && <span aria-hidden="true" className="plank absolute -left-[7px] -right-[7px] top-full" />}
         </div>
-        <span className="mt-4 line-clamp-2 block text-[14px] font-semibold leading-snug">{c(t.title)}</span>
+        <span className="mt-4 line-clamp-2 block text-[13px] font-semibold leading-snug">{c(t.title)}</span>
         <span className="mt-0.5 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
       </button>
       {admin && <Admin t={t} />}
@@ -51,17 +51,17 @@ export function CoverCard({ t, onOpen, className = "w-[124px]", admin = false, p
 export function RankCard({ t, rank, onOpen, plank = false }: { t: Thought; rank: number; onOpen: () => void; plank?: boolean }) {
   const { u, c } = useApp();
   return (
-    <div className="relative w-[158px] shrink-0 snap-start">
+    <div className="relative w-[142px] shrink-0 snap-start">
       <button className="block w-full text-left" onClick={onOpen}>
         <div className="flex items-end">
-          <span aria-hidden="true" className="-mr-3.5 w-[60px] shrink-0 select-none text-right font-display leading-[0.78]"
-            style={{ fontSize: 76, fontWeight: 700, letterSpacing: "-0.08em", color: "transparent", WebkitTextStroke: "2px var(--clay)" }}>{rank}</span>
-          <div className="relative z-10 w-[112px] shrink-0">
+          <span aria-hidden="true" className="-mr-3.5 w-[52px] shrink-0 select-none text-right font-display leading-[0.78]"
+            style={{ fontSize: 66, fontWeight: 700, letterSpacing: "-0.08em", color: "transparent", WebkitTextStroke: "2px var(--clay)" }}>{rank}</span>
+          <div className="relative z-10 w-[100px] shrink-0">
             <Cover t={t} className="w-full" />
             {plank && <span aria-hidden="true" className="plank absolute -left-[7px] -right-[7px] top-full" />}
           </div>
         </div>
-        <span className="ml-[46px] mt-4 line-clamp-2 block w-[112px] text-[14px] font-semibold leading-snug">{c(t.title)}</span>
+        <span className="ml-[46px] mt-4 line-clamp-2 block w-[100px] text-[13px] font-semibold leading-snug">{c(t.title)}</span>
         <span className="ml-[46px] mt-0.5 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
       </button>
     </div>
@@ -88,58 +88,46 @@ export function Shelf({ title, hint, children }: { title: string; hint?: string;
   );
 }
 
-/** Bitta shisha karta ichida chiziq bilan ajratilgan qatorlar (kichik muqova, sarlavha, daqiqa). */
+/** Ixcham uch ustunli muqova tarmog‘i; jadval ko‘rinishidagi qatorlarsiz. */
 export function RowList({ items, onOpen }: { items: Thought[]; onOpen: (t: Thought) => void }) {
-  const { u, c } = useApp();
   return (
-    <div className="overflow-hidden rounded-[26px]">
-      {items.map((t, i) => (
-        <button key={t.id} onClick={() => onOpen(t)} className={`flex w-full items-center gap-3.5 p-3.5 text-left ${i > 0 ? "border-t border-line" : ""}`}>
-          <Cover t={t} className="w-[46px] shrink-0 !rounded-r-[8px]" shadow="shadow-[0_6px_14px_-6px_rgba(10,14,40,.5)]" />
-          <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 block text-[16px] font-semibold leading-snug">{c(t.title)}</span>
-            <span className="mt-1 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
-          </span>
-          <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
-        </button>
+    <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+      {items.map((t) => (
+        <CoverCard key={t.id} t={t} onOpen={() => onOpen(t)} className="w-full" />
       ))}
     </div>
   );
 }
 
-/** Sizga tavsiya: xira nurli fon, katta muqova, ingichka sarlavha. */
+/** Tavsiya: muqova va matn yonma-yon, ortiqcha katta hero blokisiz. */
 export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
   const { u, c, react } = useApp();
-  const mask = "linear-gradient(to bottom, transparent 0%, #000 35%, #000 60%, transparent 100%)";
   return (
-    <section className="relative mx-3 mt-1 overflow-hidden rounded-[32px] border border-line px-5 pb-7 pt-4" aria-label={u("Sizga tavsiya")}>
-      {t.image_url && (
-        <img src={proxied(t.image_url)} alt="" aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] w-full scale-125 object-cover opacity-40 blur-2xl"
-          style={{ WebkitMaskImage: mask, maskImage: mask }} />
-      )}
-      <div className="relative">
-        <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-clay">
-          <Sparkles size={13} aria-hidden="true" /> {u("Sizga tavsiya")}
-        </p>
-        <motion.div className="relative mx-auto mt-5 w-[58%] max-w-[236px]"
-          initial={{ opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+    <section className="mx-5 mt-4" aria-label={u("Sizga tavsiya")}>
+      <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">
+        <Sparkles size={13} aria-hidden="true" /> {u("Sizga tavsiya")}
+      </p>
+      <div className="glass flex items-center gap-4 rounded-[22px] p-3.5">
+        <motion.div className="relative w-[104px] shrink-0"
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
           <button className="block w-full" onClick={onOpen} aria-label={c(t.title)}>
-            <Cover t={t} className="!rounded-r-[18px] !rounded-l-[6px]" shadow="shadow-[0_32px_60px_-18px_rgba(10,14,40,.65)]" />
+            <Cover t={t} className="w-full !rounded-r-[10px]" shadow="shadow-[0_12px_24px_-12px_rgba(10,14,40,.45)]" />
           </button>
-          <span aria-hidden="true" className="plank absolute -left-[18%] -right-[18%] top-full" />
           <Admin t={t} />
         </motion.div>
-        <h2 className="mx-auto mt-10 max-w-[400px] text-balance text-center font-display text-[32px] leading-[1.1]">{c(t.title)}</h2>
-        <p className="mt-2.5 text-center text-[13px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</p>
-        <div className="mt-5 flex items-center justify-center gap-2.5">
-          <button onClick={onOpen} className="flex min-h-[50px] items-center gap-2 rounded-full bg-clay px-8 text-[15px] font-bold text-onclay shadow-lg">
-            <BookOpen size={18} aria-hidden="true" /> {u("O‘qish")}
-          </button>
-          <button onClick={() => react(t, "save")} aria-label={u("Saqlash")} aria-pressed={t.saved}
-            className="glass flex h-[50px] w-[50px] items-center justify-center rounded-full">
-            <Bookmark size={19} fill={t.saved ? "currentColor" : "none"} />
-          </button>
+        <div className="min-w-0 flex-1 py-1">
+          <h2 className="line-clamp-3 text-[18px] font-semibold leading-snug">{c(t.title)}</h2>
+          <p className="mt-2 text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</p>
+          <div className="mt-3 flex items-center gap-2">
+            <button onClick={onOpen} className="flex min-h-[40px] items-center gap-2 rounded-full bg-clay px-4 text-[13px] font-bold text-onclay">
+              <BookOpen size={16} aria-hidden="true" /> {u("O‘qish")}
+            </button>
+            <button onClick={() => react(t, "save")} aria-label={u("Saqlash")} aria-pressed={t.saved}
+              className="glass flex h-10 w-10 items-center justify-center rounded-full">
+              <Bookmark size={17} fill={t.saved ? "currentColor" : "none"} />
+            </button>
+          </div>
         </div>
       </div>
     </section>
