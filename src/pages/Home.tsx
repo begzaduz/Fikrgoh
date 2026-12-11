@@ -46,8 +46,6 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   const newest = useMemo(() => covered.slice(0, 10), [covered]);
   const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
   const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
-  const left = useMemo(() => covered.filter((_, i) => i % 2 === 0), [covered]);
-  const right = useMemo(() => covered.filter((_, i) => i % 2 === 1), [covered]);
 
   // Qidiruv: yozganingiz sari natijalar chiqadi.
   useEffect(() => {
@@ -202,13 +200,8 @@ export function Home({ onProfile }: { onProfile: () => void }) {
               {covered.length > 0 && (
                 <section className="mt-11" aria-label={u("Hammasi")}>
                   <SectionHead title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`} />
-                  <div className="mt-5 flex gap-3.5 px-5">
-                    <div className="min-w-0 flex-1 space-y-6">
-                      {left.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-6 pt-10">
-                      {right.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
-                    </div>
+                  <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-6 px-5">
+                    {covered.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
                   </div>
                   {hasMore && (
                     <button className="glass mx-auto mt-8 flex min-h-[48px] items-center rounded-full px-6 text-[14px] font-semibold" onClick={loadMore}>{u("Yana ko‘rsatish")}</button>
