@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronRight, Flame, Search, Target, X } from "lucide-react";
+import { Flame, Search, X } from "lucide-react";
 import { CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
 import { catLabel } from "../components/ThoughtCard";
@@ -98,7 +98,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   return (
     <div className="pb-10">
       {/* Sarlavha: logo chapda; o‘ngda ketma-ket kun va qidiruv. Aylantirganda tepada qoladi. */}
-      <header className="sticky top-0 z-20 flex min-h-[56px] items-center gap-3 bg-[color-mix(in_srgb,var(--paper)_70%,transparent)] px-5 pb-2 pt-[calc(8px+var(--safe-top))] backdrop-blur-xl">
+      <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-3 border-b border-[var(--line)] bg-[var(--paper)] px-5 pb-2 pt-[calc(8px+var(--safe-top))]">
         {searchOn ? (
           <label className="glass flex h-[46px] min-w-0 flex-1 items-center gap-3 rounded-full pl-4 pr-1.5 focus-within:border-clay">
             <Search size={18} className="shrink-0 text-muted" aria-hidden="true" />
@@ -111,11 +111,11 @@ export function Home({ onProfile }: { onProfile: () => void }) {
             <Wordmark className="h-[30px] w-auto" />
             <div className="ml-auto flex items-center gap-2">
               <button onClick={onProfile} aria-label={u("Ketma-ket kun")}
-                className="glass flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold">
+                className="flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 text-[13px] font-semibold">
                 <Flame size={18} className={stats?.today ? "text-spark" : "text-muted"} fill={stats?.today ? "currentColor" : "none"} aria-hidden="true" />
                 {stats?.streak ?? 0}
               </button>
-              <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
+              <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)]"><Search size={19} /></button>
             </div>
           </>
         )}
@@ -130,20 +130,6 @@ export function Home({ onProfile }: { onProfile: () => void }) {
         </div>
       ) : (
         <>
-          {/* Bugungi birinchi qadam: bosim yo‘q, yumshoq yo‘l-yo‘riq. */}
-          {stats && hero && (
-            <button onClick={() => pick(hero)} className="glass mx-5 mt-2 flex w-[calc(100%-40px)] items-center gap-3 rounded-[20px] px-4 py-3 text-left">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${stats.today ? "bg-clay text-onclay" : "bg-sand text-spark"}`}>
-                {stats.today ? <Check size={18} strokeWidth={3} /> : <Target size={18} />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{u("Bugungi birinchi qadam")}</span>
-                <span className="block text-[15px] font-semibold">{stats.today ? u("Bugun o‘qildi") : u("Bugun 1 ta fikr o‘qing")}</span>
-              </span>
-              <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
-            </button>
-          )}
-
           {hero
             ? <Hero t={hero} onOpen={() => pick(hero)} />
             : <p className="mt-16 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
