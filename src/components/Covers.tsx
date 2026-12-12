@@ -8,10 +8,10 @@ import { AdminMenu } from "./AdminMenu";
 /** Kitob muqovasi (2:3): chap qirrasida "spine", ingichka kontur va yumshoq soya. */
 export function Cover({ t, className = "", shadow = "shadow-[0_12px_26px_-10px_rgba(10,14,40,.5)]" }: { t: Thought; className?: string; shadow?: string }) {
   return (
-    <div className={`relative aspect-[2/3] overflow-hidden rounded-l-[4px] rounded-r-[12px] bg-sand ${shadow} ${className}`}>
+    <div className={`relative aspect-[2/3] overflow-hidden rounded-[5px] bg-sand ${shadow} ${className}`}>
       {t.image_url && <img src={proxied(t.image_url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[9%] bg-gradient-to-r from-black/30 via-white/15 to-transparent" />
-      <span aria-hidden="true" className="pages pointer-events-none absolute inset-y-0 right-0 w-[5%] opacity-70" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/30" />
+      
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/10" />
     </div>
   );
@@ -37,10 +37,10 @@ export function CoverCard({ t, onOpen, className = "w-[124px]", admin = false, p
       <button className="block w-full text-left" onClick={onOpen}>
         <div className="relative">
           <Cover t={t} />
-          {plank && <span aria-hidden="true" className="plank absolute -left-[7px] -right-[7px] top-full" />}
+          
         </div>
-        <span className="mt-4 line-clamp-2 block text-[13px] font-semibold leading-snug">{c(t.title)}</span>
-        <span className="mt-0.5 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
+        <span className="mt-2.5 line-clamp-2 block text-[12px] font-semibold leading-snug">{c(t.title)}</span>
+        <span className="mt-0.5 block text-[11px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
       </button>
       {admin && <Admin t={t} />}
     </div>
@@ -72,8 +72,8 @@ export function RankCard({ t, rank, onOpen, plank = false }: { t: Thought; rank:
 export function SectionHead({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="px-5">
-      <h2 className="font-display text-[26px] leading-none">{title}</h2>
-      {hint && <p className="mt-1.5 text-[13px] text-muted">{hint}</p>}
+      <h2 className="font-display text-[23px] leading-tight">{title}</h2>
+      {hint && <p className="mt-1 text-[12px] text-muted">{hint}</p>}
     </div>
   );
 }
@@ -81,7 +81,7 @@ export function SectionHead({ title, hint }: { title: string; hint?: string }) {
 /** Gorizontal aylantiriladigan javon. */
 export function Shelf({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="mt-11" aria-label={title}>
+    <section className="mt-9" aria-label={title}>
       <SectionHead title={title} hint={hint} />
       <div className="no-scrollbar mt-4 flex snap-x gap-3.5 overflow-x-auto px-5 pb-2">{children}</div>
     </section>
@@ -104,15 +104,15 @@ export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
   const { u, c, react } = useApp();
   return (
     <section className="mx-5 mt-4" aria-label={u("Sizga tavsiya")}>
-      <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">
+      <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">
         <Sparkles size={13} aria-hidden="true" /> {u("Sizga tavsiya")}
       </p>
-      <div className="glass flex items-center gap-4 rounded-[22px] p-3.5">
-        <motion.div className="relative w-[104px] shrink-0"
+      <div className="flex items-center gap-4 border-b border-[var(--line)] pb-5">
+        <motion.div className="relative w-[88px] shrink-0"
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
           <button className="block w-full" onClick={onOpen} aria-label={c(t.title)}>
-            <Cover t={t} className="w-full !rounded-r-[10px]" shadow="shadow-[0_12px_24px_-12px_rgba(10,14,40,.45)]" />
+            <Cover t={t} className="w-full" shadow="shadow-[0_8px_18px_-12px_rgba(0,0,0,.38)]" />
           </button>
           <Admin t={t} />
         </motion.div>
