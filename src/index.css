@@ -13,20 +13,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #11172b; --ink: #edf0ed; --sand: #1b2238; --line: rgba(237,240,237,.13); --muted: #a2a9b5;
-    --clay: #83d8c9; --onclay: #10232a; --spark: #e5b66f;
-    --glass-a: #1a2136; --glass-b: #1a2136; --bg: #11172b;
+    --paper: #081226; --ink: #eef3ff; --sand: rgba(255,255,255,.07); --line: rgba(255,255,255,.12); --muted: #8f9bb8;
+    --clay: #7fd8c8; --onclay: #06122b; --spark: #ffb866;
+    --glass-a: rgba(255,255,255,.06); --glass-b: rgba(255,255,255,.06);
+    --bg: radial-gradient(80% 38% at 82% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  --paper: #11172b; --ink: #edf0ed; --sand: #1b2238; --line: rgba(237,240,237,.13); --muted: #a2a9b5;
-  --clay: #83d8c9; --onclay: #10232a; --spark: #e5b66f;
-  --glass-a: #1a2136; --glass-b: #1a2136; --bg: #11172b;
+  --paper: #081226; --ink: #eef3ff; --sand: rgba(255,255,255,.07); --line: rgba(255,255,255,.12); --muted: #8f9bb8;
+    --clay: #7fd8c8; --onclay: #06122b; --spark: #ffb866;
+    --glass-a: rgba(255,255,255,.06); --glass-b: rgba(255,255,255,.06);
+    --bg: radial-gradient(80% 38% at 82% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%);
   color-scheme: dark;
 }
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bg); background-color: var(--paper); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); background-attachment: fixed; background-color: var(--paper); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 button { font: inherit; cursor: pointer; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 /* Sarlavhalar: yengil (300) va keng tartibli; kartalar: shaffof "shisha" */

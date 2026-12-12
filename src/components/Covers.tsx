@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Bookmark, BookOpen, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { proxied, type Thought } from "../lib/api";
 import { useApp } from "../store";
 import { AdminMenu } from "./AdminMenu";
@@ -99,37 +99,27 @@ export function RowList({ items, onOpen }: { items: Thought[]; onOpen: (t: Thoug
   );
 }
 
-/** Tavsiya: muqova va matn yonma-yon, ortiqcha katta hero blokisiz. */
+/** Tavsiya: sarlavha chizig‘i bilan, shisha karta ichida muqova, matn va firuza tugma. */
 export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
-  const { u, c, react } = useApp();
+  const { u, c } = useApp();
+  const lead = c(t.body).split("\n\n")[0] ?? "";
   return (
-    <section className="mx-5 mt-4" aria-label={u("Sizga tavsiya")}>
-      <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">
-        <Sparkles size={13} aria-hidden="true" /> {u("Sizga tavsiya")}
-      </p>
-      <div className="flex items-center gap-4 border-b border-[var(--line)] pb-5">
-        <motion.div className="relative w-[88px] shrink-0"
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-          <button className="block w-full" onClick={onOpen} aria-label={c(t.title)}>
-            <Cover t={t} className="w-full" shadow="shadow-[0_8px_18px_-12px_rgba(0,0,0,.38)]" />
-          </button>
-          <Admin t={t} />
-        </motion.div>
-        <div className="min-w-0 flex-1 py-1">
-          <h2 className="line-clamp-3 text-[18px] font-semibold leading-snug">{c(t.title)}</h2>
-          <p className="mt-2 text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <button onClick={onOpen} className="flex min-h-[40px] items-center gap-2 rounded-full bg-clay px-4 text-[13px] font-bold text-onclay">
-              <BookOpen size={16} aria-hidden="true" /> {u("O‘qish")}
-            </button>
-            <button onClick={() => react(t, "save")} aria-label={u("Saqlash")} aria-pressed={t.saved}
-              className="glass flex h-10 w-10 items-center justify-center rounded-full">
-              <Bookmark size={17} fill={t.saved ? "currentColor" : "none"} />
-            </button>
-          </div>
-        </div>
+    <section className="mt-5 px-5" aria-label={u("Tavsiya etamiz")}>
+      <div className="flex items-center gap-4">
+        <h2 className="font-display text-[20px]">{u("Tavsiya etamiz")}</h2>
+        <span className="h-px flex-1 bg-[var(--line)]" aria-hidden="true" />
       </div>
+      <motion.div className="relative mt-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+        <button onClick={onOpen} aria-label={c(t.title)} className="glass flex w-full items-center gap-4 rounded-[28px] p-4 text-left">
+          <Cover t={t} className="w-[100px] shrink-0" />
+          <span className="min-w-0 flex-1 pb-10">
+            <span className="line-clamp-2 block font-display text-[28px] leading-[1.08]">{c(t.title)}</span>
+            <span className="mt-2 line-clamp-2 block text-[14px] leading-snug text-muted">{lead}</span>
+          </span>
+        </button>
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-clay text-onclay"><ArrowRight size={20} /></span>
+        <Admin t={t} />
+      </motion.div>
     </section>
   );
 }

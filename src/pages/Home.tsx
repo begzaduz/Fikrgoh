@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Flame, Search, X } from "lucide-react";
-import { CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
+import { BookOpen, Brain, Flame, Landmark, Lightbulb, Play, Search, Tag, TrendingUp, X, type LucideIcon } from "lucide-react";
+import { Cover, CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
 import { catLabel } from "../components/ThoughtCard";
 import { Wordmark } from "../components/Wordmark";
@@ -10,6 +10,9 @@ import { useApp } from "../store";
 
 /** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi, tablar almashganda o‘zgarmaydi (qayta ochilganda yangisi). */
 let heroId: number | null = null;
+
+/** Yo‘nalish chiplaridagi ikonkalar (nomi bo‘yicha; noma’lum mavzu uchun umumiy belgi). */
+const TOPIC_ICON: Record<string, LucideIcon> = { falsafa: Landmark, madaniyat: Landmark, psixologiya: Brain, mindset: Brain, adabiyot: BookOpen, marketing: TrendingUp, fikr: Lightbulb };
 
 export function Home({ onProfile }: { onProfile: () => void }) {
   const { thoughts, top, stats, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, history, u, c } = useApp();
@@ -46,6 +49,8 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   const newest = useMemo(() => covered.slice(0, 10), [covered]);
   const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
   const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
+  // Oxirgi o‘qilgan fikr ("Davom ettirish").
+  const last = useMemo(() => { const h = history[0]; return h ? covered.find((t) => t.id === h.thought_id) ?? null : null; }, [history, covered]);
 
   // Qidiruv: yozganingiz sari natijalar chiqadi.
   useEffect(() => {
@@ -111,11 +116,11 @@ export function Home({ onProfile }: { onProfile: () => void }) {
             <Wordmark className="h-[30px] w-auto" />
             <div className="ml-auto flex items-center gap-2">
               <button onClick={onProfile} aria-label={u("Ketma-ket kun")}
-                className="flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 text-[13px] font-semibold">
+                className="glass flex h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold">
                 <Flame size={18} className={stats?.today ? "text-spark" : "text-muted"} fill={stats?.today ? "currentColor" : "none"} aria-hidden="true" />
                 {stats?.streak ?? 0}
               </button>
-              <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)]"><Search size={19} /></button>
+              <button onClick={() => setSearchOn(true)} aria-label={u("Qidirish")} className="glass flex h-11 w-11 items-center justify-center rounded-full"><Search size={19} /></button>
             </div>
           </>
         )}
@@ -134,13 +139,31 @@ export function Home({ onProfile }: { onProfile: () => void }) {
             ? <Hero t={hero} onOpen={() => pick(hero)} />
             : <p className="mt-16 px-5 text-center text-sm text-muted">{u("Hozircha fikr topilmadi.")}</p>}
 
+          {!cat && last && (
+            <section className="mt-9 px-5" aria-label={u("Davom ettirish")}>
+              <div className="flex items-center gap-4">
+                <h2 className="font-display text-[20px]">{u("Davom ettirish")}</h2>
+                <span className="h-px flex-1 bg-[var(--line)]" aria-hidden="true" />
+              </div>
+              <button onClick={() => pick(last)} className="glass mt-4 flex w-full items-center gap-4 rounded-[26px] p-3.5 text-left">
+                <Cover t={last} className="w-[52px] shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[17px] font-semibold">{c(last.title)}</span>
+                  <span className="block text-[14px] text-muted">{last.read_minutes} {u("daqiqa o‘qish")}</span>
+                </span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
+              </button>
+            </section>
+          )}
+
           {topics.length > 1 && (
             <section className="mt-8" aria-label={u("Yo‘nalishlar")}>
               <SectionHead title={u("Yo‘nalishlar")} />
               <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="group" aria-label={u("Yo‘nalishlar")}>
                 {topics.map((k) => (
                   <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
-                    className={`min-h-[40px] shrink-0 rounded-full px-4 text-[13px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
+                    className={`flex min-h-[48px] shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
+                    {(() => { const I = TOPIC_ICON[k] ?? Tag; return <I size={18} aria-hidden="true" />; })()}
                     {catLabel(k, u, c)}
                   </button>
                 ))}
@@ -184,8 +207,8 @@ export function Home({ onProfile }: { onProfile: () => void }) {
               )}
 
               {covered.length > 0 && (
-                <section className="mt-11" aria-label={u("Hammasi")}>
-                  <SectionHead title={u("Hammasi")} hint={`${covered.length} ${u("ta fikr")}`} />
+                <section className="mt-11" aria-label={u("Barcha kitoblar")}>
+                  <SectionHead title={u("Barcha kitoblar")} hint={`${covered.length} ${u("ta fikr")}`} />
                   <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-6 px-5">
                     {covered.map((t) => <CoverCard key={t.id} t={t} className="w-full" admin onOpen={() => pick(t)} />)}
                   </div>
