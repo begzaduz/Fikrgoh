@@ -4,6 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { proxied, type Thought } from "../lib/api";
 import { useApp } from "../store";
 import { AdminMenu } from "./AdminMenu";
+import { catLabel } from "./ThoughtCard";
+import { TopicIcon } from "./TopicIcon";
 
 /** Kitob muqovasi (2:3): chap qirrasida "spine", ingichka kontur va yumshoq soya. */
 export function Cover({ t, className = "", shadow = "shadow-[0_12px_26px_-10px_rgba(10,14,40,.5)]" }: { t: Thought; className?: string; shadow?: string }) {
@@ -121,6 +123,7 @@ export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
         <button onClick={onOpen} aria-label={c(t.title)} className="glass flex w-full items-center gap-4 rounded-[28px] p-4 text-left">
           <Cover t={t} className="w-[100px] shrink-0" />
           <span className="min-w-0 flex-1 pb-10">
+            <span className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-clay"><TopicIcon category={t.category} size={15} />{catLabel(t.category, u, c)}</span>
             <span className="line-clamp-2 font-display text-[28px] leading-[1.08]">{c(t.title)}</span>
             <span className="mt-2 line-clamp-2 text-[14px] leading-snug text-muted">{lead}</span>
           </span>

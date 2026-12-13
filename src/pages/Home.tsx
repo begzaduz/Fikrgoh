@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Brain, Flame, Landmark, Lightbulb, Play, Search, Tag, TrendingUp, X, type LucideIcon } from "lucide-react";
+import { Flame, Play, Search, X } from "lucide-react";
 import { Cover, CoverCard, Hero, RankCard, RowList, SectionHead, Shelf } from "../components/Covers";
 import { Reader } from "../components/Reader";
+import { TopicIcon } from "../components/TopicIcon";
 import { catLabel } from "../components/ThoughtCard";
 import { Wordmark } from "../components/Wordmark";
 import { getFeed, type Thought } from "../lib/api";
@@ -11,8 +12,6 @@ import { useApp } from "../store";
 /** Tavsiya qilingan fikr: ilova ochilganda bir marta tanlanadi, tablar almashganda o‘zgarmaydi (qayta ochilganda yangisi). */
 let heroId: number | null = null;
 
-/** Yo‘nalish chiplaridagi ikonkalar (nomi bo‘yicha; noma’lum mavzu uchun umumiy belgi). */
-const TOPIC_ICON: Record<string, LucideIcon> = { falsafa: Landmark, madaniyat: Landmark, psixologiya: Brain, mindset: Brain, adabiyot: BookOpen, marketing: TrendingUp, fikr: Lightbulb };
 
 export function Home({ onProfile }: { onProfile: () => void }) {
   const { thoughts, top, stats, hasMore, loadMore, markRead, injectThought, pendingOpen, clearOpen, history, u, c } = useApp();
@@ -162,7 +161,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
                 {topics.map((k) => (
                   <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
                     className={`flex min-h-[48px] shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
-                    {(() => { const I = TOPIC_ICON[k] ?? Tag; return <I size={18} aria-hidden="true" />; })()}
+                    <TopicIcon category={k} />
                     {catLabel(k, u, c)}
                   </button>
                 ))}

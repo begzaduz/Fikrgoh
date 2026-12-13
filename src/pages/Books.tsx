@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CoverCard } from "../components/Covers";
+import { TopicIcon } from "../components/TopicIcon";
 import { catLabel } from "../components/ThoughtCard";
 import { useApp } from "../store";
 
@@ -23,7 +24,8 @@ export function Books({ onOpen }: { onOpen: () => void }) {
         <div className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5" role="group" aria-label={u("Yo‘nalishlar")}>
           {topics.map((k) => (
             <button key={k} aria-pressed={cat === k} onClick={() => setCat(cat === k ? null : k)}
-              className={`min-h-[44px] shrink-0 rounded-full px-5 text-[14px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
+              className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold ${cat === k ? "bg-clay text-onclay" : "glass"}`}>
+              <TopicIcon category={k} size={17} />
               {catLabel(k, u, c)}
             </button>
           ))}
