@@ -40,7 +40,7 @@ type Store = {
   statsError: string;
   reloadStats: () => void;
   history: api.HistoryItem[];
-  /** Boshqa sahifadan ("Saqlanganlar") fikrni ochish so‘rovi: Bosh sahifa o‘qib, tozalaydi. */
+  /** Boshqa sahifadan ("Kitoblar") fikrni ochish so‘rovi: Bosh sahifa o‘qib, tozalaydi. */
   pendingOpen: number | null;
   requestOpen: (id: number) => void;
   clearOpen: () => void;

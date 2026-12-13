@@ -78,7 +78,7 @@ export function Home({ onProfile }: { onProfile: () => void }) {
 
   const pick = (t: Thought) => { injectThought(t); setOpenId(t.id); };
 
-  // Boshqa sahifadan so‘ralgan fikrni ochish (Saqlanganlar).
+  // Boshqa sahifadan so‘ralgan fikrni ochish (Kitoblar).
   useEffect(() => {
     if (pendingOpen !== null) { setOpenId(pendingOpen); clearOpen(); }
   }, [pendingOpen, clearOpen]);
