@@ -39,7 +39,7 @@ export function CoverCard({ t, onOpen, className = "w-[124px]", admin = false, p
           <Cover t={t} />
           
         </div>
-        <span className="mt-2.5 line-clamp-2 block text-[12px] font-semibold leading-snug">{c(t.title)}</span>
+        <span className="mt-2.5 line-clamp-2 text-[12px] font-semibold leading-snug">{c(t.title)}</span>
         <span className="mt-0.5 block text-[11px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
       </button>
       {admin && <Admin t={t} />}
@@ -61,7 +61,7 @@ export function RankCard({ t, rank, onOpen, plank = false }: { t: Thought; rank:
             {plank && <span aria-hidden="true" className="plank absolute -left-[7px] -right-[7px] top-full" />}
           </div>
         </div>
-        <span className="ml-[46px] mt-4 line-clamp-2 block w-[100px] text-[13px] font-semibold leading-snug">{c(t.title)}</span>
+        <span className="ml-[46px] mt-4 line-clamp-2 w-[100px] text-[13px] font-semibold leading-snug">{c(t.title)}</span>
         <span className="ml-[46px] mt-0.5 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
       </button>
     </div>
@@ -99,10 +99,18 @@ export function RowList({ items, onOpen }: { items: Thought[]; onOpen: (t: Thoug
   );
 }
 
+/** Kartadagi qisqa tavsif: bo‘shliqlar tozalanadi va ~90 belgida so‘z chegarasida kesiladi (uzun matn kartani buzmasligi uchun). */
+function excerpt(text: string, max = 90): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max);
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[\s,.;:—-]+$/, "") + "…";
+}
+
 /** Tavsiya: sarlavha chizig‘i bilan, shisha karta ichida muqova, matn va firuza tugma. */
 export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
   const { u, c } = useApp();
-  const lead = c(t.body).split("\n\n")[0] ?? "";
+  const lead = excerpt(c(t.body));
   return (
     <section className="mt-5 px-5" aria-label={u("Tavsiya etamiz")}>
       <div className="flex items-center gap-4">
@@ -113,8 +121,8 @@ export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
         <button onClick={onOpen} aria-label={c(t.title)} className="glass flex w-full items-center gap-4 rounded-[28px] p-4 text-left">
           <Cover t={t} className="w-[100px] shrink-0" />
           <span className="min-w-0 flex-1 pb-10">
-            <span className="line-clamp-2 block font-display text-[28px] leading-[1.08]">{c(t.title)}</span>
-            <span className="mt-2 line-clamp-2 block text-[14px] leading-snug text-muted">{lead}</span>
+            <span className="line-clamp-2 font-display text-[28px] leading-[1.08]">{c(t.title)}</span>
+            <span className="mt-2 line-clamp-2 text-[14px] leading-snug text-muted">{lead}</span>
           </span>
         </button>
         <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-clay text-onclay"><ArrowRight size={20} /></span>
