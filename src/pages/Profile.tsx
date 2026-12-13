@@ -28,7 +28,6 @@ function Avatar({ url, name }: { url: string | null; name: string }) {
 export function Profile() {
   const { profile, stats, statsError, reloadStats, thoughts, history, alphabet, changeAlphabet, theme, setTheme, u, c } = useApp();
   const [sel, setSel] = useState<number | null>(null);   // tanlangan hafta kuni (null — hammasi)
-  const saved = thoughts.filter((t) => t.saved).length;
   const reads = stats?.reads ?? 0;
   const left = stats?.levelTo ? stats.levelTo - reads : 0;
   const activeDays = stats ? stats.week.filter(Boolean).length : 0;
@@ -101,7 +100,7 @@ export function Profile() {
           </div>
 
           <div className="glass mt-3 grid grid-cols-3 divide-x divide-[var(--line)] rounded-[26px] py-4">
-            {[[reads, "O‘qilgan fikrlar"], [saved, "Saqlanganlar"], [stats.streak, "Ketma-ket kun"]].map(([n, label]) => (
+            {[[reads, "O‘qilgan fikrlar"], [stats.categories, "Yo‘nalishlar"], [stats.streak, "Ketma-ket kun"]].map(([n, label]) => (
               <div key={label as string} className="px-4">
                 <div className="text-[34px] font-semibold leading-none">{n}</div>
                 <div className="mt-2 text-[11px] leading-tight text-muted">{u(label as string)}</div>

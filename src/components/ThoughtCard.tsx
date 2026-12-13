@@ -1,4 +1,4 @@
-import { Bookmark, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import type { Thought } from "../lib/api";
 import { useApp } from "../store";
 import { AdminMenu } from "./AdminMenu";
@@ -15,11 +15,8 @@ export function ReactionBar({ t }: { t: Thought }) {
   const off = "border-line text-muted";
   return (
     <div className="mt-3 flex gap-2">
-      <button className={`${base} ${t.liked ? on : off}`} aria-pressed={t.liked} onClick={() => react(t, "like")}>
+      <button className={`${base} ${t.liked ? on : off}`} aria-pressed={t.liked} onClick={() => react(t)}>
         <Heart size={16} fill={t.liked ? "currentColor" : "none"} /> {t.likes > 0 ? t.likes : u("Yoqdi")}
-      </button>
-      <button className={`${base} ${t.saved ? on : off}`} aria-pressed={t.saved} onClick={() => react(t, "save")}>
-        <Bookmark size={16} fill={t.saved ? "currentColor" : "none"} /> {u("Saqlash")}
       </button>
     </div>
   );

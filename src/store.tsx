@@ -51,7 +51,7 @@ type Store = {
   notice: string;
   hasMore: boolean;
   loadMore: () => void;
-  react: (t: api.Thought, kind: "like" | "save") => void;
+  react: (t: api.Thought) => void;
   reactShort: (s: api.Short) => void;
   changeAlphabet: (a: Alpha) => void;
   canWrite: boolean;
@@ -152,13 +152,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .finally(() => { loadingMore.current = false; });
   }, [flash]);
 
-  const react: Store["react"] = (t, kind) => {
-    const on = kind === "like" ? !t.liked : !t.saved;
-    const patch = (x: api.Thought) => (kind === "like" ? { ...x, liked: on, likes: x.likes + (on ? 1 : -1) } : { ...x, saved: on });
+  const react: Store["react"] = (t) => {
+    const on = !t.liked;
+    const patch = (x: api.Thought) => ({ ...x, liked: on, likes: x.likes + (on ? 1 : -1) });
     haptic.tap();
     setThoughts((v) => v.map((x) => (x.id === t.id ? patch(x) : x)));
     setTop((v) => v.map((x) => (x.id === t.id ? patch(x) : x)));
-    api.setReaction(t.id, kind, on)
+    api.setReaction(t.id, on)
       .catch(() => {
         setThoughts((v) => v.map((x) => (x.id === t.id ? t : x)));
         setTop((v) => v.map((x) => (x.id === t.id ? t : x)));

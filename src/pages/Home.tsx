@@ -48,7 +48,6 @@ export function Home({ onProfile }: { onProfile: () => void }) {
   const popular = useMemo(() => (byReads ? top : [...covered].sort((a, b) => b.likes - a.likes).slice(0, 10)).slice(0, 8), [top, covered, byReads]);
   const newest = useMemo(() => covered.slice(0, 10), [covered]);
   const quick = useMemo(() => covered.filter((t) => t.read_minutes <= 3).slice(0, 5), [covered]);
-  const saved = useMemo(() => covered.filter((t) => t.saved), [covered]);
   // Oxirgi o‘qilgan fikr ("Davom ettirish").
   const last = useMemo(() => { const h = history[0]; return h ? covered.find((t) => t.id === h.thought_id) ?? null : null; }, [history, covered]);
 
@@ -198,12 +197,6 @@ export function Home({ onProfile }: { onProfile: () => void }) {
                   <SectionHead title={u("3 daqiqada o‘qing")} hint={u("Bir nafasda")} />
                   <div className="mt-4 px-5"><RowList items={quick} onOpen={pick} /></div>
                 </section>
-              )}
-
-              {saved.length > 0 && (
-                <Shelf title={u("Siz saqlaganlar")}>
-                  {saved.map((t) => <CoverCard key={t.id} t={t} className="w-[118px]" onOpen={() => pick(t)} />)}
-                </Shelf>
               )}
 
               {covered.length > 0 && (

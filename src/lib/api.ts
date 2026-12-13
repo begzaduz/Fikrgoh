@@ -126,8 +126,8 @@ export async function recordRead(thoughtId: number) {
   if (r.error) throw new Error(r.error.message);
 }
 
-export async function setReaction(thoughtId: number, kind: "like" | "save", on: boolean) {
-  const table = kind === "like" ? "thought_likes" : "thought_saves";
+export async function setReaction(thoughtId: number, on: boolean) {
+  const table = "thought_likes";
   const uid = (await supabase.auth.getSession()).data.session?.user.id;
   if (!uid) throw new Error("no user");
   const r = on
