@@ -33,7 +33,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden touch-none overscroll-none select-none"
+      className="fixed inset-0 z-[80] grid place-items-center overflow-hidden touch-none overscroll-none select-none"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.32, ease: "easeOut" }}
       data-intro=""
@@ -55,8 +55,8 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
       <motion.svg
         viewBox={VIEWBOX}
         className="relative z-10 block overflow-visible"
-        style={{ width: "min(64vw, 290px)", color: "#eef3ff" }}
-        animate={out ? { opacity: 0, scale: 1.04, filter: "blur(3px)" } : { opacity: 1, scale: 1, filter: "blur(0px)" }}
+        style={{ width: "min(72vw, 320px)", maxHeight: "42dvh", color: "#eef3ff", justifySelf: "center", alignSelf: "center" }}
+        animate={out ? { opacity: 0, filter: "blur(3px)" } : { opacity: 1, filter: "blur(0px)" }}
         transition={{ duration: out ? 0.38 : 0.4, ease: "easeOut" }}
         aria-hidden="true"
       >
