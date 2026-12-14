@@ -33,13 +33,13 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden touch-none overscroll-none select-none"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.32, ease: "easeOut" }}
       data-intro=""
       role="img"
       aria-label="fikrgoh"
-      style={{ background: "radial-gradient(90% 55% at 80% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%)" }}
+      style={{ background: "radial-gradient(90% 55% at 80% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%)", touchAction: "none", overscrollBehavior: "none", WebkitUserSelect: "none", userSelect: "none" }}
     >
       {!reduce && (
         <motion.div
