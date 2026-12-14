@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --paper: #171D19; --ink: #E5E1D6; --sand: #222B23; --line: rgba(229,225,214,.12); --muted: #92958E;
-  --clay: #92977A; --onclay: #171D19; --spark: #A7835E;
-  --glass-a: rgba(34,43,35,.82); --glass-b: rgba(34,43,35,.72);
-  --bg: linear-gradient(180deg, #1B241D 0%, #171D19 48%, #121713 100%);
+  --paper: #16151D; --ink: #E9E6EF; --sand: #211F29; --line: rgba(233,230,239,.13); --muted: #9692A3;
+  --clay: #A59AAF; --onclay: #16151D; --spark: #B7A6C8;
+  --glass-a: rgba(33,31,41,.86); --glass-b: rgba(33,31,41,.76);
+  --bg: linear-gradient(180deg, #1B241D 0%, #16151D 48%, #121713 100%);
   --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
   --safe-top: calc(env(safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
   color-scheme: light;
@@ -15,23 +15,24 @@
   :root:not([data-theme="light"]) { color-scheme: dark; }
 }
 :root[data-theme="light"], [data-theme="light"] {
-  --paper: #f5f4ef; --ink: #202522; --sand: #eeede7; --line: rgba(32,37,34,.12); --muted: #777d77;
-  --clay: #287d75; --onclay: #ffffff; --spark: #c58b43;
-  --glass-a: rgba(255,255,255,.82); --glass-b: rgba(255,255,255,.82);
-  --bg: #f5f4ef; --grain: none;
+  --paper: #F5F2F7; --ink: #25232B; --sand: #ECE8F0; --line: rgba(37,35,43,.13); --muted: #77727F;
+  --clay: #766783; --onclay: #ffffff; --spark: #A98BBD;
+  --glass-a: rgba(255,255,255,.84); --glass-b: rgba(255,255,255,.84);
+  --bg: #F5F2F7; --grain: none;
   color-scheme: light;
 }
 :root[data-theme="dark"], [data-theme="dark"] { color-scheme: dark; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); background-attachment: fixed; background-color: var(--paper); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: .055; background-image: var(--grain); background-size: 180px 180px; mix-blend-mode: soft-light; }
+.fg-intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .075; background-image: var(--grain); background-size: 180px 180px; mix-blend-mode: screen; }
 button { font: inherit; cursor: pointer; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 /* Sarlavhalar: yengil (300) va keng tartibli; kartalar: shaffof "shisha" */
 .font-display { font-weight: 300; letter-spacing: -0.02em; }
 /* Noise (donador) tekstura: kartalar va tugmalar sirtida. Tayyor tasvir qatlami (blend rejimisiz), shuning uchun yengil. */
 .glass { background: var(--glass-a); border: 1px solid var(--line); }
-.featured { background: #29352B; color: #E5E1D6; }
+.featured { background: #292532; color: #E9E6EF; }
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
 ::selection { background: var(--clay); color: var(--onclay); }
 
