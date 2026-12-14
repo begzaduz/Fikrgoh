@@ -4,7 +4,7 @@ import { LOGO_MAIN, LOGO_STAR } from "./Wordmark";
 
 const EXIT_MS = 460;
 const EASE = [0.16, 1, 0.3, 1] as const;
-const TEAL = "#7fd8c8";
+const ACCENT = "#B7A6C8";
 /** Yulduzning "o" ichidagi markazi (logo koordinatalarida). */
 const SX = 1459, SY = 352;
 /**
@@ -33,19 +33,19 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] grid place-items-center overflow-hidden"
+      className="fg-intro fixed inset-0 z-[80] grid place-items-center overflow-hidden"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.32, ease: "easeOut" }}
       data-intro=""
       role="img"
       aria-label="fikrgoh"
-      style={{ background: "radial-gradient(90% 55% at 80% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%)" }}
+      style={{ background: "radial-gradient(80% 55% at 50% -8%, rgba(112,91,137,.25), transparent 68%), radial-gradient(55% 45% at 50% 110%, rgba(75,62,91,.16), transparent 72%), linear-gradient(180deg, #1D1A25 0%, #16151D 54%, #111016 100%)" }}
     >
       {!reduce && (
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(127,216,200,.16) 0%, rgba(127,216,200,.05) 40%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(183,166,200,.16) 0%, rgba(183,166,200,.05) 40%, transparent 70%)" }}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={out ? { opacity: 0, scale: 1.4 } : { opacity: [0, 1, 0.75], scale: [0.6, 1, 1.06] }}
           transition={{ duration: out ? 0.4 : 2.2, times: out ? undefined : [0, 0.55, 1], ease: "easeOut" }}
@@ -55,7 +55,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
       <motion.svg
         viewBox={VIEWBOX}
         className="relative z-10 block overflow-visible"
-        style={{ width: "min(72vw, 320px)", maxHeight: "42dvh", color: "#eef3ff", justifySelf: "center", alignSelf: "center" }}
+        style={{ width: "min(72vw, 320px)", maxHeight: "42dvh", color: "#E9E6EF", justifySelf: "center", alignSelf: "center" }}
         animate={out ? { opacity: 0, filter: "blur(3px)" } : { opacity: 1, filter: "blur(0px)" }}
         transition={{ duration: out ? 0.38 : 0.4, ease: "easeOut" }}
         aria-hidden="true"
@@ -83,7 +83,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
         {!reduce && [0, 1].map((i) => (
           <motion.circle
-            key={i} cx={SX} cy={SY} r="120" fill="none" stroke={TEAL} strokeWidth={i ? 1.2 : 2.2}
+            key={i} cx={SX} cy={SY} r="120" fill="none" stroke={ACCENT} strokeWidth={i ? 1.2 : 2.2}
             style={{ transformBox: "view-box", transformOrigin: `${SX}px ${SY}px` }}
             initial={{ opacity: 0, scale: 0.15 }}
             animate={out ? { opacity: 0 } : { opacity: [0, 0.5 - i * 0.2, 0], scale: [0.15, 0.9, 1.9] }}
@@ -93,8 +93,8 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
         <motion.path
           d={LOGO_STAR}
-          fill={TEAL}
-          style={{ transformBox: "view-box", transformOrigin: `${SX}px ${SY}px`, filter: "drop-shadow(0 0 14px rgba(127,216,200,.7))" }}
+          fill={ACCENT}
+          style={{ transformBox: "view-box", transformOrigin: `${SX}px ${SY}px`, filter: "drop-shadow(0 0 14px rgba(183,166,200,.72))" }}
           initial={reduce ? false : { opacity: 0, y: -110, scale: 0.2, rotate: -90 }}
           animate={{ opacity: 1, y: 0, scale: reduce ? 1 : [0.2, 1.25, 1], rotate: 0 }}
           transition={{ duration: reduce ? 0 : 0.95, delay: reduce ? 0 : 1.2, ease: EASE }}
