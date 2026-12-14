@@ -2,7 +2,7 @@ import { tg } from "./tg";
 
 export type Theme = "auto" | "light" | "dark";
 const KEY = "fikrnoma-theme";
-const PAPER = { light: "#f5f4ef", dark: "#171D19" } as const;
+const PAPER = { light: "#f5f4ef", dark: "#16151D" } as const;
 
 export function loadTheme(): Theme {
   try {
