@@ -11,7 +11,7 @@ const SX = 1459, SY = 352;
  * Optik markaz: viewBox harflar tanasiga (177…462) qarab markazlanadi, "g" ning pastga chiqqan dumi hisobga olinmaydi.
  * Shu sababli logo ekranning aniq o‘rtasida ko‘rinadi.
  */
-const VIEWBOX = "336 125 1505 390";
+const VIEWBOX = "336 166 1505 390";
 
 /** Fikrgoh intro: harflar chapdan o‘ngga yumshoq ochiladi, so‘ng yulduz "o" ichiga tushib, firuza to‘lqin tarqatadi. */
 export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () => void; onEnter: () => void }) {
@@ -33,13 +33,13 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] grid place-items-center overflow-hidden touch-none overscroll-none select-none"
+      className="fixed inset-0 z-[80] grid place-items-center overflow-hidden"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.32, ease: "easeOut" }}
       data-intro=""
       role="img"
       aria-label="fikrgoh"
-      style={{ background: "radial-gradient(90% 55% at 80% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%)", touchAction: "none", overscrollBehavior: "none", WebkitUserSelect: "none", userSelect: "none" }}
+      style={{ background: "radial-gradient(90% 55% at 80% 0%, rgba(48,84,160,.42), transparent 62%), linear-gradient(180deg, #0b1a38 0%, #081226 55%, #060d1c 100%)" }}
     >
       {!reduce && (
         <motion.div
