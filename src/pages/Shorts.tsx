@@ -70,7 +70,7 @@ function ShortCard({ s }: { s: Short }) {
       {/* Kartalar rejimida bu qatlam chizilmaydi: aks holda u CardStack ustini yopib, bosishni to‘sib qo‘yadi. */}
       {!hasCards && (
         <div className={`relative flex flex-1 pr-16 ${hasVideo ? "items-end" : "items-center"}`}>
-          {s.quote && <p className={`font-display leading-[1.12] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
+          {s.quote && <p className={`font-display !font-semibold tracking-[-0.025em] leading-[1.16] text-balance ${s.quote.length > 140 ? "text-[26px]" : s.quote.length > 70 ? "text-[32px]" : "text-[40px]"}`}>{c(s.quote)}</p>}
         </div>
       )}
 
