@@ -2,12 +2,12 @@ import { tg } from "./tg";
 
 export type Theme = "auto" | "light" | "dark";
 const KEY = "fikrnoma-theme";
-const PAPER = { light: "#f1f4ff", dark: "#0d1236" } as const;
+const PAPER = { light: "#f5f4ef", dark: "#171D19" } as const;
 
 export function loadTheme(): Theme {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : "auto";
+    return v === "light" || v === "auto" ? v : "dark";
   } catch {
     return "auto";
   }
