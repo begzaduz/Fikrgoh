@@ -4,7 +4,7 @@ import { LOGO_MAIN, LOGO_STAR } from "./Wordmark";
 
 const EXIT_MS = 460;
 const EASE = [0.16, 1, 0.3, 1] as const;
-const ACCENT = "#B7A6C8";
+const ACCENT = "#A9C2E8";
 /** Yulduzning "o" ichidagi markazi (logo koordinatalarida). */
 const SX = 1459, SY = 352;
 /**
@@ -39,13 +39,13 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
       data-intro=""
       role="img"
       aria-label="fikrgoh"
-      style={{ background: "radial-gradient(80% 55% at 50% -8%, rgba(112,91,137,.25), transparent 68%), radial-gradient(55% 45% at 50% 110%, rgba(75,62,91,.16), transparent 72%), linear-gradient(180deg, #1D1A25 0%, #16151D 54%, #111016 100%)" }}
+      style={{ background: "radial-gradient(80% 55% at 50% -8%, rgba(64,105,165,.30), transparent 68%), radial-gradient(55% 45% at 50% 110%, rgba(35,68,118,.22), transparent 72%), linear-gradient(180deg, #142744 0%, #0B1426 54%, #070D18 100%)" }}
     >
       {!reduce && (
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(110vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(183,166,200,.16) 0%, rgba(183,166,200,.05) 40%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(169,194,232,.19) 0%, rgba(169,194,232,.06) 40%, transparent 70%)" }}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={out ? { opacity: 0, scale: 1.4 } : { opacity: [0, 1, 0.75], scale: [0.6, 1, 1.06] }}
           transition={{ duration: out ? 0.4 : 2.2, times: out ? undefined : [0, 0.55, 1], ease: "easeOut" }}
@@ -94,7 +94,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
         <motion.path
           d={LOGO_STAR}
           fill={ACCENT}
-          style={{ transformBox: "view-box", transformOrigin: `${SX}px ${SY}px`, filter: "drop-shadow(0 0 14px rgba(183,166,200,.72))" }}
+          style={{ transformBox: "view-box", transformOrigin: `${SX}px ${SY}px`, filter: "drop-shadow(0 0 14px rgba(169,194,232,.76))" }}
           initial={reduce ? false : { opacity: 0, y: -110, scale: 0.2, rotate: -90 }}
           animate={{ opacity: 1, y: 0, scale: reduce ? 1 : [0.2, 1.25, 1], rotate: 0 }}
           transition={{ duration: reduce ? 0 : 0.95, delay: reduce ? 0 : 1.2, ease: EASE }}
