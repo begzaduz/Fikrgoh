@@ -1,9 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { proxied, type Thought } from "../lib/api";
 import { useApp } from "../store";
+import { CoverArt } from "./Covers";
 import { catLabel, ReactionBar } from "./ThoughtCard";
+
+/** Fikr kitobdan bo‘lsa: o‘quvchi xohlasa kitobga o‘tib, qolgan fikrlarni ham o‘qiydi; xohlamasa shu fikrda to‘xtaydi. */
+function BookLink({ t, onClose }: { t: Thought; onClose: () => void }) {
+  const { u, c, books, requestBook } = useApp();
+  if (!t.book_id || t.id < 0) return null;
+  const b = books.find((x) => x.id === t.book_id);
+  const title = t.book_title ?? b?.title;
+  if (!title) return null;
+  return (
+    <button onClick={() => { requestBook(t.book_id!); onClose(); }} className="glass flex w-full items-center gap-3.5 rounded-[22px] p-3.5 text-left">
+      <CoverArt url={b?.cover_url} className="w-[44px] shrink-0" shadow="" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] text-muted">{u("Shu kitobdan")}</span>
+        <span className="block truncate text-[15px] font-semibold">{c(title)}</span>
+        <span className="block text-[12px] text-clay">{b ? `${b.ideas} ${u("ta fikr")} · ` : ""}{u("Kitobga o‘tish")}</span>
+      </span>
+      <ArrowRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
+    </button>
+  );
+}
 
 /** O‘qish tezligi (so‘z/daqiqa): kartaning vaqti shundan hisoblanadi. Tezroq o‘tishi uchun oshiring. */
 const WPM = 120;
@@ -144,7 +165,7 @@ function TimedReader({ t, onClose }: { t: Thought; onClose: () => void }) {
             {w ? (
               <>
                 <p className="text-[22px] font-normal leading-[1.65] opacity-90" style={{ fontFamily: font.css }}>{w.join(" ")}</p>
-                {idx === total - 1 && fin && <div className="mt-8"><ReactionBar t={t} /></div>}
+                {idx === total - 1 && fin && <div className="mt-8 space-y-3"><ReactionBar t={t} /><BookLink t={t} onClose={onClose} /></div>}
               </>
             ) : (
               <>
@@ -203,7 +224,7 @@ function EditorialReader({ t, onClose }: { t: Thought; onClose: () => void }) {
             if (b.type === "list") return <ul key={b.id} className="list-disc space-y-2 pl-6 font-serif text-[18px] leading-[1.7]">{(b.items ?? []).filter(Boolean).map((x,i)=><li key={i}>{c(x)}</li>)}</ul>;
             return <p key={b.id} className="whitespace-pre-wrap font-serif text-[18px] leading-[1.8]">{c(b.text ?? "")}</p>;
           }) : <p className="whitespace-pre-wrap font-serif text-[18px] leading-[1.8]">{c(t.body)}</p>}
-          <div className="border-t border-line pt-5"><ReactionBar t={t}/></div>
+          <div className="space-y-3 border-t border-line pt-5"><ReactionBar t={t}/><BookLink t={t} onClose={onClose} /></div>
         </div>
       </article>
     </div>

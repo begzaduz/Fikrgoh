@@ -31,7 +31,7 @@ const saveDraft = (d: Draft | null) => {
  * Matn eski alifboda yozilsa, yangisiga (kanonik) avtomatik o‘giriladi.
  */
 export function Composer({ state, onClose }: { state: Exclude<ComposerState, null>; onClose: () => void }) {
-  const { publish, u, c, thoughts } = useApp();
+  const { publish, u, c, thoughts, books } = useApp();
   const edit = state.mode === "edit" ? state : null;
   const draft = useMemo(() => (edit ? null : loadDraft()), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [restored, setRestored] = useState(!!draft);
@@ -44,6 +44,8 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
       : draft?.blocks.length ? draft.blocks : [newBlock("text")],
   );
   const [topic, setTopic] = useState(edit?.category ?? draft?.topic ?? "");
+  const [bookId, setBookId] = useState<number | null>(edit?.kind === "thought" ? edit.book_id ?? null : null);
+  const book = books.find((b) => b.id === bookId) ?? null;
   const [tone, setTone] = useState<Short["tone"]>(edit?.kind === "short" ? edit.tone : "sand");
   const [title, setTitle] = useState(edit?.kind === "thought" ? edit.title : draft?.title ?? "");
   const [body, setBody] = useState(edit ? (edit.kind === "thought" ? edit.body : edit.quote) : "");
@@ -76,7 +78,8 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
     setObjUrl(x);
     return () => URL.revokeObjectURL(x);
   }, [imgFile]);
-  const cover = objUrl ?? (image ? proxied(image) : null);
+  // Muqova: o‘zi tanlagan rasm, bo‘lmasa kitobning muqovasi.
+  const cover = objUrl ?? (image ? proxied(image) : null) ?? (book?.cover_url ? proxied(book.cover_url) : null);
   const pickImage = (f: File | undefined) => {
     setImgError("");
     if (!f) return;
@@ -150,6 +153,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
       catch (e) { setBusy(false); setProgress(null); return setFileError(`Video yuklanmadi: ${e instanceof Error ? e.message : "noma’lum xato"}`); }
     }
     let imgUrl = image;
+    if (kind === "thought" && !imgFile && !imgUrl && book?.cover_url) imgUrl = book.cover_url;
     if (kind === "thought" && imgFile) {
       try { setProgress(0); imgUrl = await uploadImage(imgFile, setProgress); }
       catch (e) { setBusy(false); setProgress(null); return setImgError(`Rasm yuklanmadi: ${e instanceof Error ? e.message : "noma’lum xato"}`); }
@@ -158,7 +162,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
     const cards = cv.cards.map((t) => t.trim()).filter(Boolean).map(conv);
     const ok = await publish(
       kind === "thought"
-        ? { kind, id, category: finalCategory, title: conv(title.trim()), body: conv(writtenBody.trim()), format, blocks: convBlocks(blocks), oldBlocks: edit?.kind === "thought" ? edit.blocks : null, imageUrl: imgUrl, oldImageUrl: edit?.kind === "thought" ? edit.image_url ?? null : null }
+        ? { kind, id, category: finalCategory, title: conv(title.trim()), body: conv(writtenBody.trim()), format, bookId, oldBookId: edit?.kind === "thought" ? edit.book_id ?? null : null, blocks: convBlocks(blocks), oldBlocks: edit?.kind === "thought" ? edit.blocks : null, imageUrl: imgUrl, oldImageUrl: edit?.kind === "thought" ? edit.image_url ?? null : null }
         : cardMode
           ? { kind, id, category: finalCategory, quote: (cards[0] ?? "").slice(0, 280), tone, videoUrl: null, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, cards, header: conv(cv.header.trim()) || null, source_title: conv(cv.st.trim()) || null, source_author: conv(cv.sa.trim()) || null, source_url: safeUrl(cv.su) }
           : { kind, id, category: finalCategory, quote: conv(body.trim()), tone, videoUrl: url, oldVideoUrl: edit?.kind === "short" ? edit.video_url : null, cards: null, header: null, source_title: null, source_author: null, source_url: null },
@@ -232,6 +236,18 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
               </div>
               <input value={topic} onChange={(e) => { setTopic(e.target.value); }} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu (masalan: Sport)")} className={field} />
             </div>
+
+            {/* Kitob (ixtiyoriy): fikr qaysi kitobga tegishli */}
+            {kind === "thought" && (
+              <div>
+                <p className="mb-2 text-[12px] font-semibold text-muted">{u("Kitob (ixtiyoriy)")}</p>
+                <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={u("Kitob")}>
+                  <button className={chip(bookId === null)} aria-pressed={bookId === null} onClick={() => setBookId(null)}>{u("Mustaqil fikr")}</button>
+                  {books.map((b) => <button key={b.id} className={chip(bookId === b.id)} aria-pressed={bookId === b.id} onClick={() => setBookId(b.id)}>{c(b.title)}</button>)}
+                </div>
+                {books.length === 0 && <p className="mt-1 text-[12px] text-muted">{u("Kitob qo‘shish uchun Kitoblar bo‘limiga o‘ting.")}</p>}
+              </div>
+            )}
 
             {/* Muqova (majburiy) */}
             {kind === "thought" && (

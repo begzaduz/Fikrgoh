@@ -5,8 +5,11 @@ import { cleanBlocks, type ContentBlock } from "./content";
 
 /** Asosiy yo‘nalishlar: fikr, mindset, madaniyat. Admin boshqa mavzuni ham o‘zi yozishi mumkin. */
 export type Category = string;
-export type Thought = { id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null; reads?: number };
+export type Thought = { book_id?: number | null; book_title?: string | null; book_author?: string | null; id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null; reads?: number };
 export type Short = { id: number; category: Category; quote: string; tone: "sand" | "sage" | "ink" | "clay"; video_url: string | null; cards: string[] | null; header: string | null; source_title: string | null; source_author: string | null; source_url: string | null; likes: number; liked: boolean };
+export const BOOK_KINDS = ["kitob", "maqola", "podkast", "film", "boshqa"] as const;
+export type Book = { id: number; title: string; author: string; kind: (typeof BOOK_KINDS)[number]; cover_url: string | null; ideas: number };
+export type BookInput = { title: string; author: string; kind: Book["kind"]; cover_url: string | null };
 export type Stats = { reads: number; categories: number; streak: number; today: boolean; week: boolean[]; todayIndex: number; level: 0 | 1 | 2; levelTo: number | null };
 export type Profile = { id: string; first_name: string; username: string | null; photo_url?: string | null; role: "reader" | "admin"; alphabet: "new" | "old" };
 
@@ -69,11 +72,12 @@ const norm = (rows: Thought[]): Thought[] =>
   rows.map((t) => ({ ...t, format: t.format === "quick" ? "quick" : "article", blocks: cleanBlocks(t.blocks), reads: t.reads === undefined ? undefined : Number(t.reads) }));
 
 /** offset > 0 bo‘lsa 0005_feed_offset.sql kerak; birinchi sahifa eski bazada ham ishlaydi. */
-export const getFeed = async (q = "", offset = 0, category = ""): Promise<Thought[]> =>
+export const getFeed = async (q = "", offset = 0, category = "", book = 0): Promise<Thought[]> =>
   norm(must(await supabase.rpc("feed", {
     p_q: q || null, p_limit: PAGE,
     ...(offset > 0 ? { p_offset: offset } : {}),
     ...(category ? { p_category: category } : {}),
+    ...(book ? { p_book: book } : {}),
   })) as Thought[]);
 
 /** Eng ko‘p o‘qilganlar (0012_top_thoughts.sql). Funksiya hali yo‘q bo‘lsa bo‘sh qaytadi: bosh sahifa o‘zi zaxira tuzadi. */
@@ -142,16 +146,37 @@ const fail = (e: { message: string } | null) => {
   if (e) throw new Error(e.message);
 };
 
-export async function createThought(authorId: string, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null }) {
-  fail((await supabase.from("thoughts").insert({ author_id: authorId, category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}) })).error);
+export async function createThought(authorId: string, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null; book_id?: number | null }) {
+  fail((await supabase.from("thoughts").insert({ author_id: authorId, category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}), ...("book_id" in p ? { book_id: p.book_id } : {}) })).error);
 }
-export async function updateThought(id: number, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null }) {
-  const r = await supabase.from("thoughts").update({ category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}) }).eq("id", id).select("id");
+export async function updateThought(id: number, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null; book_id?: number | null }) {
+  const r = await supabase.from("thoughts").update({ category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}), ...("book_id" in p ? { book_id: p.book_id } : {}) }).eq("id", id).select("id");
   fail(r.error);
   if (!r.data?.length) throw new Error("topilmadi yoki ruxsat yo‘q");
 }
 export async function deleteThought(id: number) {
   const r = await supabase.from("thoughts").delete().eq("id", id).select("id");
+  fail(r.error);
+  if (!r.data?.length) throw new Error("topilmadi yoki ruxsat yo‘q");
+}
+
+/** Kitoblar (0013_books.sql). Jadval hali yo‘q bo‘lsa bo‘sh qaytadi: ilova eskicha ishlayveradi. */
+export const getBooks = async (): Promise<Book[]> => {
+  const r = await supabase.from("books").select("id, title, author, kind, cover_url, thoughts(count)").eq("published", true).order("created_at", { ascending: false });
+  if (r.error) return [];
+  type Row = Omit<Book, "ideas"> & { thoughts: Array<{ count: number }> | null };
+  return ((r.data ?? []) as unknown as Row[]).map(({ thoughts, ...b }) => ({ ...b, ideas: Number(thoughts?.[0]?.count ?? 0) }));
+};
+export async function createBook(p: BookInput) {
+  fail((await supabase.from("books").insert(p)).error);
+}
+export async function updateBook(id: number, p: BookInput) {
+  const r = await supabase.from("books").update(p).eq("id", id).select("id");
+  fail(r.error);
+  if (!r.data?.length) throw new Error("topilmadi yoki ruxsat yo‘q");
+}
+export async function deleteBook(id: number) {
+  const r = await supabase.from("books").delete().eq("id", id).select("id");
   fail(r.error);
   if (!r.data?.length) throw new Error("topilmadi yoki ruxsat yo‘q");
 }

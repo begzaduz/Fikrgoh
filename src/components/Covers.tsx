@@ -8,15 +8,19 @@ import { catLabel } from "./ThoughtCard";
 import { TopicIcon } from "./TopicIcon";
 
 /** Kitob muqovasi (2:3): chap qirrasida "spine", ingichka kontur va yumshoq soya. */
-export function Cover({ t, className = "", shadow = "shadow-[0_12px_26px_-10px_rgba(10,14,40,.5)]" }: { t: Thought; className?: string; shadow?: string }) {
+export function CoverArt({ url, className = "", shadow = "shadow-[0_12px_26px_-10px_rgba(10,14,40,.5)]" }: { url?: string | null; className?: string; shadow?: string }) {
   return (
     <div className={`relative aspect-[2/3] overflow-hidden rounded-[5px] bg-sand ${shadow} ${className}`}>
-      {t.image_url && <img src={proxied(t.image_url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
+      {url && <img src={proxied(url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/30" />
       
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/10" />
     </div>
   );
+}
+
+export function Cover({ t, className = "", shadow }: { t: Thought; className?: string; shadow?: string }) {
+  return <CoverArt url={t.image_url} className={className} {...(shadow ? { shadow } : {})} />;
 }
 
 /** Admin menyusi (tahrirlash / o‘chirish). Gorizontal qatorlarda ishlatilmaydi: aylantirish uni kesib qo‘yadi. */
@@ -26,7 +30,7 @@ function Admin({ t }: { t: Thought }) {
   return (
     <div className="absolute right-1.5 top-1.5 z-10">
       <AdminMenu light onDelete={() => remove("thought", t.id)}
-        onEdit={() => setComposer({ mode: "edit", kind: "thought", id: t.id, category: t.category, title: t.title, body: t.body, image_url: t.image_url ?? null, format: t.format ?? "article", blocks: t.blocks ?? null })} />
+        onEdit={() => setComposer({ mode: "edit", kind: "thought", id: t.id, category: t.category, title: t.title, body: t.body, image_url: t.image_url ?? null, format: t.format ?? "article", blocks: t.blocks ?? null, book_id: t.book_id ?? null })} />
     </div>
   );
 }
@@ -124,6 +128,7 @@ export function Hero({ t, onOpen }: { t: Thought; onOpen: () => void }) {
           <Cover t={t} className="w-[100px] shrink-0" />
           <span className="min-w-0 flex-1 pb-10">
             <span className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-clay"><TopicIcon category={t.category} size={15} />{catLabel(t.category, u, c)}</span>
+            {t.book_title && <span className="mb-1 block truncate text-[12px] text-muted">{c(t.book_title)}{t.book_author ? ` · ${c(t.book_author)}` : ""}</span>}
             <span className="line-clamp-2 font-display text-[28px] leading-[1.08]">{c(t.title)}</span>
             <span className="mt-2 line-clamp-2 text-[14px] leading-snug text-muted">{lead}</span>
           </span>

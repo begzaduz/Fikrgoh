@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { BookOpen, Clapperboard, House, Plus, UserRound } from "lucide-react";
 import { Composer } from "./components/Composer";
@@ -13,10 +13,12 @@ import { useApp } from "./store";
 type Tab = "home" | "shorts" | "books" | "profile";
 
 export default function App() {
-  const { status, loginError, notice, u, canWrite, composer, setComposer } = useApp();
+  const { status, loginError, notice, u, canWrite, composer, setComposer, pendingBook } = useApp();
   const [tab, setTab] = useState<Tab>("home");
   const [entered, setEntered] = useState(false);
   const [opening, setOpening] = useState(false);
+  // Fikrdan "Kitobga o‘tish" bosilsa, Kitoblar bo‘limi ochiladi.
+  useEffect(() => { if (pendingBook !== null) setTab("books"); }, [pendingBook]);
 
   let content;
   if (status === "loading") content = null;
