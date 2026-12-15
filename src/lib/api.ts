@@ -5,7 +5,7 @@ import { cleanBlocks, type ContentBlock } from "./content";
 
 /** Asosiy yo‘nalishlar: fikr, mindset, madaniyat. Admin boshqa mavzuni ham o‘zi yozishi mumkin. */
 export type Category = string;
-export type Thought = { book_id?: number | null; book_title?: string | null; book_author?: string | null; id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null; reads?: number };
+export type Thought = { featured?: boolean; book_id?: number | null; book_title?: string | null; book_author?: string | null; id: number; category: Category; title: string; body: string; read_minutes: number; created_at: string; likes: number; liked: boolean; saved: boolean; image_url?: string | null; format?: "quick" | "article"; blocks?: ContentBlock[] | null; reads?: number };
 export type Short = { id: number; category: Category; quote: string; tone: "sand" | "sage" | "ink" | "clay"; video_url: string | null; cards: string[] | null; header: string | null; source_title: string | null; source_author: string | null; source_url: string | null; likes: number; liked: boolean };
 export const BOOK_KINDS = ["kitob", "maqola", "podkast", "film", "boshqa"] as const;
 export type Book = { id: number; title: string; author: string; kind: (typeof BOOK_KINDS)[number]; cover_url: string | null; ideas: number };
@@ -155,6 +155,12 @@ const fail = (e: { message: string } | null) => {
 export async function createThought(authorId: string, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null; book_id?: number | null }) {
   fail((await supabase.from("thoughts").insert({ author_id: authorId, category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}), ...("book_id" in p ? { book_id: p.book_id } : {}) })).error);
 }
+export async function setThoughtFeatured(id: number, featured: boolean) {
+  const r = await supabase.from("thoughts").update({ featured }).eq("id", id).select("id");
+  fail(r.error);
+  if (!r.data?.length) throw new Error("topilmadi yoki ruxsat yo‘q");
+}
+
 export async function updateThought(id: number, p: { category: Category; title: string; body: string; image_url?: string | null; format?: Thought["format"]; blocks?: ContentBlock[] | null; book_id?: number | null }) {
   const r = await supabase.from("thoughts").update({ category: p.category, title: p.title, body: p.body, read_minutes: minutes(p.body), format: p.format ?? "article", blocks: p.blocks ?? null, ...("image_url" in p ? { image_url: p.image_url } : {}), ...("book_id" in p ? { book_id: p.book_id } : {}) }).eq("id", id).select("id");
   fail(r.error);
