@@ -65,6 +65,7 @@ type Store = {
   canWrite: boolean;
   publish: (p: PublishInput) => Promise<boolean>;
   remove: (kind: "thought" | "short", id: number) => Promise<void>;
+  setFeatured: (id: number, featured: boolean) => Promise<void>;
   composer: ComposerState;
   setComposer: (c: ComposerState) => void;
 };
@@ -279,6 +280,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const setFeatured: Store["setFeatured"] = async (id, featured) => {
+    if (!canWrite) return;
+    try {
+      await api.setThoughtFeatured(id, featured);
+      const rows = await api.getFeed();
+      feedSeq.current++;
+      setThoughts(rows);
+      setHasMore(rows.length >= api.PAGE);
+      haptic.ok();
+      flash(featured ? "Saralangan fikrlarga qo‘shildi" : "Saralangan fikrlardan olindi");
+    } catch (e) {
+      haptic.err();
+      flash(`Saralash saqlanmadi${e instanceof Error ? ": " + e.message : ""}`.slice(0, 140));
+    }
+  };
+
   const remove: Store["remove"] = async (kind, id) => {
     if (!canWrite) return;
     try {
@@ -304,7 +321,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const value = useMemo<Store>(
-    () => ({ status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, top, shorts, books, pendingBook, requestBook, clearBook, saveBook, removeBook, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, loadMore, react, reactShort, changeAlphabet, canWrite, publish, remove, composer, setComposer }),
+    () => ({ status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, top, shorts, books, pendingBook, requestBook, clearBook, saveBook, removeBook, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, loadMore, react, reactShort, changeAlphabet, canWrite, publish, remove, setFeatured, composer, setComposer }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [status, loginError, profile, alphabet, theme, dark, setTheme, u, c, thoughts, top, shorts, books, pendingBook, requestBook, clearBook, stats, statsError, reloadStats, history, pendingOpen, requestOpen, clearOpen, injectThought, markRead, notice, hasMore, canWrite, composer],
   );
