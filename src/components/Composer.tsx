@@ -126,9 +126,6 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
     setTopic(""); setTitle(""); setBlocks([newBlock("text")]);
   };
 
-  // ---- Mavzu chiplari: asosiy yo‘nalishlar + lentadagi mavjud mavzular ----
-  const topics = useMemo(() => [...new Set([...Object.keys(CATEGORY_LABEL), ...thoughts.map((t) => t.category)])], [thoughts]);
-
   const pick = async (f: File | undefined) => {
     setFileError("");
     setFileWarn("");
@@ -218,16 +215,9 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
               <button className={chip(kind === "short" && classic)} aria-pressed={kind === "short" && classic} onClick={() => { setKind("short"); setClassic(true); }}>{u("Video")}</button>
             </div>
 
-            {/* Mavzu */}
+            {/* Mavzu — faqat qo‘lda kiritiladi */}
             <div>
-              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2" role="group" aria-label={u("Yo‘nalish")}>
-                {topics.map((k) => (
-                  <button key={k} className={chip(finalCategory === k)} aria-pressed={finalCategory === k} onClick={() => { setTopic(k); setAlready(true); }}>
-                    {k in CATEGORY_LABEL ? u(CATEGORY_LABEL[k]!) : c(k.charAt(0).toUpperCase() + k.slice(1))}
-                  </button>
-                ))}
-              </div>
-              <input value={topic} onChange={(e) => { setTopic(e.target.value); }} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu (masalan: Sport)")} className={field} />
+              <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu")} className={field} />
             </div>
 
             {/* Kitob (ixtiyoriy): fikr qaysi kitobga tegishli */}
