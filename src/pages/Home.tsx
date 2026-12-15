@@ -34,7 +34,7 @@ function mix(ts: Thought[], ss: Short[], flush: boolean): Item[] {
 
 /** Fikr kartochkasi: ekranni to‘ldirmaydi; bosilsa o‘qish ekrani ochiladi. */
 function ThoughtItem({ t, onOpen }: { t: Thought; onOpen: () => void }) {
-  const { u, c, react, canWrite, setComposer, remove } = useApp();
+  const { u, c, react, canWrite, setComposer, remove, setFeatured } = useApp();
   const day = t.created_at ? tashkentDate(new Date(t.created_at)) : "";
   const date = day ? `${Number(day.slice(8, 10))} ${u(MONTHS[Number(day.slice(5, 7)) - 1] ?? "")}` : "";
   const act = "flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 text-[13px]";
@@ -54,7 +54,7 @@ function ThoughtItem({ t, onOpen }: { t: Thought; onOpen: () => void }) {
       </div>
       {canWrite && (
         <div className="absolute right-2 top-2 z-10">
-          <AdminMenu light={!!t.image_url} onDelete={() => remove("thought", t.id)}
+          <AdminMenu light={!!t.image_url} featured={!!t.featured} onToggleFeatured={() => void setFeatured(t.id, !t.featured)} onDelete={() => remove("thought", t.id)}
             onEdit={() => setComposer({ mode: "edit", kind: "thought", id: t.id, category: t.category, title: t.title, body: t.body, image_url: t.image_url ?? null, format: t.format ?? "article", blocks: t.blocks ?? null, book_id: t.book_id ?? null })} />
         </div>
       )}
