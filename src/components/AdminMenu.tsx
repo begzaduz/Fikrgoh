@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import { useApp } from "../store";
 
 /** Admin uchun "⋯" menyusi: tahrirlash va o‘chirish (o‘chirishdan oldin tasdiqlash so‘raladi). */
-export function AdminMenu({ onEdit, onDelete, light = false }: { onEdit: () => void; onDelete: () => void; light?: boolean }) {
+export function AdminMenu({ onEdit, onDelete, light = false, featured, onToggleFeatured }: { onEdit: () => void; onDelete: () => void; light?: boolean; featured?: boolean; onToggleFeatured?: () => void }) {
   const { u } = useApp();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -19,6 +19,11 @@ export function AdminMenu({ onEdit, onDelete, light = false }: { onEdit: () => v
           <button className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm" onClick={() => { setOpen(false); onEdit(); }}>
             <Pencil size={16} /> {u("Tahrirlash")}
           </button>
+          {onToggleFeatured && (
+            <button className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm" onClick={() => { setOpen(false); onToggleFeatured(); }}>
+              <Star size={16} fill={featured ? "currentColor" : "none"} /> {u(featured ? "Saralashdan olish" : "Saralashga qo‘shish")}
+            </button>
+          )}
           <button className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm text-clay" onClick={() => { setOpen(false); setConfirm(true); }}>
             <Trash2 size={16} /> {u("O‘chirish")}
           </button>
