@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronRight, Clock, Headphones, Layers, Play, Plus, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Clock, Headphones, Layers, Play, Plus, Share2, Star } from "lucide-react";
 import { AdminMenu } from "../components/AdminMenu";
 import { BookEditor, KIND_LABEL } from "../components/BookEditor";
 import { CoverArt } from "../components/Covers";
@@ -8,7 +8,7 @@ import { useApp } from "../store";
 
 /** Kitoblar: har kitob bir necha fikrdan iborat. Ro‘yxat → kitob sahifasi → fikrni o‘qish (Bosh sahifadagi o‘quvchida ochiladi). */
 export function Books({ onOpen }: { onOpen: () => void }) {
-  const { books, pendingBook, clearBook, requestOpen, injectThought, canWrite, removeBook, setComposer, u, c } = useApp();
+  const { books, pendingBook, clearBook, requestOpen, injectThought, canWrite, removeBook, setComposer, setFeatured, u, c } = useApp();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [kind, setKind] = useState<api.Book["kind"] | null>(null);
   const [editing, setEditing] = useState<api.Book | "new" | null>(null);
@@ -91,14 +91,14 @@ export function Books({ onOpen }: { onOpen: () => void }) {
           {!!ideas?.length && (
             <div className="glass mt-3 overflow-hidden rounded-[26px]">
               {ideas.map((t, i) => (
-                <button key={t.id} onClick={() => open(t)} className={`flex w-full items-center gap-3.5 p-4 text-left ${i > 0 ? "border-t border-line" : ""}`}>
+                <div key={t.id} className={`flex items-center gap-2 p-4 ${i > 0 ? "border-t border-line" : ""}`}><button onClick={() => open(t)} className="flex min-w-0 flex-1 items-center gap-3.5 text-left">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-[13px] font-semibold text-clay">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-[16px] font-semibold leading-snug">{c(t.title)}</span>
                     <span className="mt-0.5 block text-[12px] text-muted">{t.read_minutes} {u("daqiqa o‘qish")}</span>
                   </span>
                   <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
-                </button>
+                </button>{canWrite && <button aria-label={u(t.featured ? "Saralashdan olish" : "Saralashga qo‘shish")} title={u(t.featured ? "Saralashdan olish" : "Saralashga qo‘shish")} onClick={() => void setFeatured(t.id, !t.featured)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.featured ? "text-clay" : "text-muted"}`}><Star size={18} fill={t.featured ? "currentColor" : "none"} /></button>}</div>
               ))}
             </div>
           )}
