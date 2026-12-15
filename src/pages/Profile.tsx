@@ -1,10 +1,15 @@
-import { useState } from "react";
-import { CalendarDays, Check, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { Bars, Wave } from "../components/Charts";
 import { weekDates } from "../lib/today";
 import { useApp } from "../store";
+import { setAvatarId } from "../lib/api";
 
-const LEVELS = ["Kuzatuvchi", "Mulohazachi", "Mutafakkir"];
+const AVATARS = [
+  { id: "kuzatuvchi", name: "Kuzatuvchi", src: "/avatars/kuzatuvchi.svg", note: "Sokin nigoh" },
+  { id: "tahlilchi", name: "Tahlilchi", src: "/avatars/tahlilchi.svg", note: "Ziyrak qarash" },
+  { id: "mutafakkir", name: "Mutafakkir", src: "/avatars/mutafakkir.svg", note: "Chuqur tafakkur" },
+] as const;
 const DAYS = ["D", "S", "Ch", "P", "J", "Sh", "Y"];
 
 /** Belgilar: faqat o‘qish odatiga bog‘liq (XP va bosim yo‘q). Nomlari eski alifboda yoziladi, u() o‘giradi. */
@@ -17,10 +22,12 @@ const BADGES = [
 
 const dm = (day: string) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 
-/** Telegram profil rasmi; ochilmasa ismning bosh harfi. */
-function Avatar({ url, name }: { url: string | null; name: string }) {
+/** Foydalanuvchi tanlagan avatar Telegram suratidan ustun turadi. */
+function Avatar({ url, name, avatarId }: { url: string | null; name: string; avatarId: string | null }) {
   const [bad, setBad] = useState(false);
+  const chosen = AVATARS.find((item) => item.id === avatarId);
   const box = "flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-clay text-[22px] font-bold text-onclay";
+  if (chosen) return <span className={box}><img src={chosen.src} alt={chosen.name} className="h-full w-full object-cover" /></span>;
   if (url && !bad) return <span className={box}><img src={url} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} className="h-full w-full object-cover" /></span>;
   return <span className={box} aria-hidden="true">{name.charAt(0).toUpperCase() || "·"}</span>;
 }
@@ -28,6 +35,26 @@ function Avatar({ url, name }: { url: string | null; name: string }) {
 export function Profile() {
   const { profile, stats, statsError, reloadStats, history, alphabet, changeAlphabet, theme, setTheme, u, c } = useApp();
   const [sel, setSel] = useState<number | null>(null);
+  const [avatarId, setAvatarIdState] = useState<string | null>(profile?.avatar_id ?? null);
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  useEffect(() => setAvatarIdState(profile?.avatar_id ?? null), [profile?.avatar_id]);
+  const chooseAvatar = async (id: (typeof AVATARS)[number]["id"]) => {
+    const previous = avatarId;
+    setAvatarIdState(id);
+    setAvatarSaving(true);
+    setAvatarError("");
+    try {
+      await setAvatarId(id);
+      setAvatarOpen(false);
+    } catch {
+      setAvatarIdState(previous);
+      setAvatarError(u("Avatar saqlanmadi. Qayta urinib ko‘ring."));
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
   const reads = stats?.reads ?? 0;
   const activeDays = stats ? stats.week.filter(Boolean).length : 0;
   const dates = stats ? weekDates(stats.todayIndex) : [];
@@ -43,12 +70,38 @@ export function Profile() {
         <h1 className="font-display text-[30px] font-semibold leading-tight">{u("Profil")}</h1>
       </div>
       <div className="mt-5 flex items-center gap-3">
-        <Avatar url={profile?.photo_url ?? null} name={profile?.first_name ?? ""} />
-        <div className="min-w-0">
+        <button type="button" onClick={() => setAvatarOpen((open) => !open)} aria-label={u("Avatarni tanlash")} aria-expanded={avatarOpen} className="rounded-full outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-clay">
+          <Avatar url={profile?.photo_url ?? null} name={profile?.first_name ?? ""} avatarId={avatarId} />
+        </button>
+        <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-semibold text-ink">{profile?.first_name ?? u("Mehmon")}</p>
           {profile?.username && <p className="text-[13px] text-muted">@{profile.username}</p>}
+          <button type="button" onClick={() => setAvatarOpen((open) => !open)} className="mt-1 text-[12px] font-medium text-muted">{u("Avatarni tanlash")}</button>
         </div>
       </div>
+      {avatarOpen && (
+        <section className="glass mt-4 rounded-[22px] p-3" aria-label={u("Avatar tanlash")}>
+          <div className="grid grid-cols-3 gap-2">
+            {AVATARS.map((item) => {
+              const active = avatarId === item.id;
+              return (
+                <button key={item.id} type="button" disabled={avatarSaving} onClick={() => void chooseAvatar(item.id)}
+                  aria-pressed={active} className={`relative flex min-w-0 flex-col items-center gap-2 rounded-[17px] p-2 transition ${active ? "bg-clay/15 ring-1 ring-clay" : "hover:bg-[var(--surface)]"} disabled:opacity-60`}>
+                  <span className="relative block h-[76px] w-[76px] overflow-hidden rounded-full">
+                    <img src={item.src} alt={u(item.name)} className="h-full w-full object-cover" />
+                    {active && <span className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-clay text-onclay"><Check size={14} strokeWidth={3} /></span>}
+                  </span>
+                  <span className="text-center text-[11px] font-semibold leading-tight">{u(item.name)}</span>
+                  <span className="text-center text-[10px] leading-tight text-muted">{u(item.note)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {avatarSaving && <p className="mt-2 text-center text-[11px] text-muted">{u("Saqlanmoqda…")}</p>}
+          {avatarError && <p className="mt-2 text-center text-[11px] text-red-500" role="alert">{avatarError}</p>}
+          <button type="button" onClick={() => setAvatarOpen(false)} disabled={avatarSaving} className="mt-3 min-h-[38px] w-full rounded-full text-[12px] font-medium text-muted">{u("Yopish")}</button>
+        </section>
+      )}
 
       {!stats && statsError && (
         <section className="glass mt-6 rounded-[22px] p-4" role="alert">
