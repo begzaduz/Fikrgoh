@@ -270,13 +270,6 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
                 className="w-full bg-transparent font-display text-[30px] font-semibold leading-[1.15] text-ink placeholder:text-muted focus-visible:outline-none" />
             )}
 
-            {kind === "short" && (
-              <div className="flex gap-2" role="group" aria-label={u("Short turi")}>
-                <button className={chip(!classic)} aria-pressed={!classic} onClick={() => setClassic(false)}>{u("Kartalar")}</button>
-                <button className={chip(classic)} aria-pressed={classic} onClick={() => setClassic(true)}>{u("Matn / video")}</button>
-              </div>
-            )}
-
             {kind === "thought" && <EditorialBlockEditor blocks={blocks} onChange={setBlocks} u={u} />}
             {cardMode && (
               <>
