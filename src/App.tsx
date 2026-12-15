@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { BookOpen, Clapperboard, House, Plus, UserRound } from "lucide-react";
+import { BookOpen, Lightbulb, Plus, UserRound } from "lucide-react";
 import { Composer } from "./components/Composer";
 import { Intro } from "./components/Intro";
 import { Wordmark } from "./components/Wordmark";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
 import { Books } from "./pages/Books";
-import { Shorts } from "./pages/Shorts";
 import { useApp } from "./store";
 
-type Tab = "home" | "shorts" | "books" | "profile";
+type Tab = "home" | "books" | "profile";
 
 export default function App() {
   const { status, loginError, notice, u, canWrite, composer, setComposer, pendingBook } = useApp();
@@ -35,7 +34,7 @@ export default function App() {
       </div>
     );
   else {
-    const item = (id: Tab, aria: string, Icon: typeof House, raw = false) => {
+    const item = (id: Tab, aria: string, Icon: typeof Lightbulb, raw = false) => {
       const on = tab === id;
       const name = raw ? aria : u(aria);
       return (
@@ -64,7 +63,7 @@ export default function App() {
           </header>
         )}
         <main className="min-h-0 flex-1 overflow-y-auto">
-          {tab === "home" ? <Home onProfile={() => setTab("profile")} /> : tab === "shorts" ? <Shorts /> : tab === "books" ? <Books onOpen={() => setTab("home")} /> : <Profile />}
+          {tab === "home" ? <Home onProfile={() => setTab("profile")} /> : tab === "books" ? <Books onOpen={() => setTab("home")} /> : <Profile />}
         </main>
         {canWrite && tab === "home" && !composer && (
           <button onClick={() => setComposer({ mode: "new" })} aria-label={u("Yangi fikr")} title={u("Yangi fikr")}
@@ -74,8 +73,7 @@ export default function App() {
         )}
         <MotionConfig reducedMotion="user">
           <nav className="glass mx-3 mb-[calc(8px+env(safe-area-inset-bottom,0px))] mt-1 flex items-center justify-between rounded-full p-1.5">
-            {item("home", "Bosh sahifa", House)}
-            {item("shorts", "Shorts", Clapperboard, true)}
+            {item("home", "Fikrlar", Lightbulb)}
             {item("books", "Kitoblar", BookOpen)}
             {item("profile", "Profil", UserRound)}
           </nav>

@@ -18,7 +18,8 @@ const TONE = {
 const soft = { background: "color-mix(in srgb, currentColor 16%, transparent)" } as const;
 const strong = { background: "color-mix(in srgb, currentColor 32%, transparent)" } as const;
 
-function ShortCard({ s }: { s: Short }) {
+/** active berilsa (lenta ichida) video faqat markazdagi kartada ijro bo‘ladi. */
+export function ShortCard({ s, active }: { s: Short; active?: boolean }) {
   const { u, c, canWrite, setComposer, remove } = useApp();
   const box = useRef<HTMLElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
@@ -36,11 +37,18 @@ function ShortCard({ s }: { s: Short }) {
   useEffect(() => {
     const el = box.current;
     const v = vid.current;
-    if (!el || !v) return;
+    if (!el || !v || active !== undefined) return;
     const io = new IntersectionObserver(([e]) => { visible.current = !!e && e.intersectionRatio > 0.6; if (visible.current) tryPlay(v); else v.pause(); }, { threshold: [0, 0.6, 1] });
     io.observe(el);
     return () => io.disconnect();
-  }, [s.video_url]);
+  }, [s.video_url, active]);
+
+  useEffect(() => {
+    const v = vid.current;
+    if (active === undefined || !v) return;
+    visible.current = active;
+    if (active) tryPlay(v); else v.pause();
+  }, [active, s.video_url]);
 
   // Manba almashganda (proksi → to‘g‘ridan-to‘g‘ri) ko‘rinib turgan video qayta ijro etiladi; muted holati elementga aniq beriladi.
   useEffect(() => {
@@ -55,7 +63,7 @@ function ShortCard({ s }: { s: Short }) {
   const btn = "flex h-12 w-12 items-center justify-center rounded-full bg-white/15";
   const label = (cat: string) => catLabel(cat, u, c);
   return (
-    <section ref={box} className={`relative flex h-full snap-start flex-col px-6 pb-8 pt-6 ${hasVideo ? "bg-black text-white" : TONE[s.tone]}`}>
+    <section ref={box} className={`relative flex h-full flex-col px-6 pb-8 pt-6 ${hasVideo ? "bg-black text-white" : TONE[s.tone]}`}>
       {hasCards && <CardStack s={s} />}
       {hasVideo && (
         <>
@@ -91,16 +99,5 @@ function ShortCard({ s }: { s: Short }) {
         </div>
       )}
     </section>
-  );
-}
-
-/** Qisqa fikrlar: vertikal aylantiriladigan to‘liq ekranli kartalar (karta to‘plami, matn yoki video). */
-export function Shorts() {
-  const { shorts, u } = useApp();
-  if (!shorts.length) return <p className="p-6 text-sm text-muted">{u("Hozircha qisqa fikrlar yo‘q.")}</p>;
-  return (
-    <div className="h-full snap-y snap-mandatory overflow-y-auto">
-      {shorts.map((s) => <ShortCard key={s.id} s={s} />)}
-    </div>
   );
 }

@@ -125,7 +125,7 @@ describe("Fikrnoma", () => {
     await waitFor(() => expect(screen.queryByLabelText("Sarlavha")).toBeNull());
 
     // O‘chirish: tasdiqlanmaguncha so‘rov yuborilmaydi
-    fireEvent.click(screen.getByRole("button", { name: "Amallar" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Amallar" })[0]!);
     fireEvent.click(screen.getByRole("button", { name: /Ö[çc]iri[sş]/ }));
     expect(writes.some((w) => w.url.startsWith("DELETE"))).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: /Ha, ö[çc]iri[sş]/ }));
@@ -260,27 +260,6 @@ describe("Fikrnoma", () => {
     localStorage.removeItem("fikrnoma-theme");
   });
 
-  it("Shorts: yoqtirish va ulashish tugmalari ishlaydi", async () => {
-    const open = vi.fn();
-    (window as any).Telegram.WebApp.openTelegramLink = open;
-    const { AppProvider } = await import("../src/store");
-    const { default: App } = await import("../src/App");
-    await boot(<AppProvider><App /></AppProvider>);
-    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
-
-    fireEvent.click(screen.getByRole("button", { name: "Shorts" }));
-    const like = await screen.findByRole("button", { name: /Yoqtiri[sş]/ });
-    expect(like.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(like);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Yoqtiri[sş]/ }).getAttribute("aria-pressed")).toBe("true"));
-    await waitFor(() => expect(writes.some((w) => w.url.startsWith("POST") && w.url.includes("/rest/v1/short_likes"))).toBe(true));
-
-    fireEvent.click(screen.getByRole("button", { name: /Ula[sş]i[sş]/ }));
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(String(open.mock.calls[0][0])).toContain("https://t.me/share/url?url=");
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain("t.me/fikrnomabot");
-  });
-
   it("admin karta formatidagi short joylaydi (eski alifbo yangiga o‘giriladi)", async () => {
     const { AppProvider } = await import("../src/store");
     const { default: App } = await import("../src/App");
@@ -303,29 +282,14 @@ describe("Fikrnoma", () => {
     expect(w.body.slides).toBeUndefined();
   });
 
-  it("Shorts: karta bosilganda keyingisi ochiladi, oxirida manba", async () => {
-    const orig = window.fetch;
-    const base = orig as any;
-    window.fetch = vi.fn(async (input: any, init?: any) => {
-      const url = String(input?.url ?? input);
-      if (url.includes("/rest/v1/shorts")) return json([{ id: 7, category: "fikr", quote: "Bir", tone: "sand", cards: ["Bir", "Ikki"], header: "Fikr", source_title: "Kitob nomi", source_author: "Muallif", source_url: "https://example.com" }]);
-      return base(input, init);
-    }) as any;
-    try {
-      const { AppProvider } = await import("../src/store");
-      const { default: App } = await import("../src/App");
-      await boot(<AppProvider><App /></AppProvider>);
-      await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
-      fireEvent.click(screen.getByRole("button", { name: "Shorts" }));
-      expect(await screen.findByText("1 / 3")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Keyingi karta" }));
-      expect(await screen.findByText("2 / 3")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Keyingi karta" }));
-      expect(await screen.findByText("3 / 3")).toBeTruthy();
-      expect(screen.getByRole("link", { name: /O[çc]i[sş]/ }).getAttribute("href")).toBe("https://example.com");
-      fireEvent.click(screen.getByRole("button", { name: "Karta 1" })); // yupqa chiziqni bosish — orqaga qaytish
-      expect(await screen.findByText("1 / 3")).toBeTruthy();
-    } finally { window.fetch = orig; }
+  it("Fikrlar lentasi: fikr va short bitta lentada, Shorts tabi yo‘q", async () => {
+    const { AppProvider } = await import("../src/store");
+    const { default: App } = await import("../src/App");
+    await boot(<AppProvider><App /></AppProvider>);
+    await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText("Qisqa")).toBeTruthy();                                   // short ham shu lentada
+    expect(screen.queryByRole("button", { name: "Shorts" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Fikrlar" })).toBeTruthy();
   });
 
   it("kirish ekrani: faqat logo (matn va tugmasiz), ma'lumot yuklangach o'zi ochiladi", async () => {
