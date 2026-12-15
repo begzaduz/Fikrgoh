@@ -11,7 +11,7 @@ export const BOOK_KINDS = ["kitob", "maqola", "podkast", "film", "boshqa"] as co
 export type Book = { id: number; title: string; author: string; kind: (typeof BOOK_KINDS)[number]; cover_url: string | null; ideas: number };
 export type BookInput = { title: string; author: string; kind: Book["kind"]; cover_url: string | null };
 export type Stats = { reads: number; categories: number; streak: number; today: boolean; week: boolean[]; todayIndex: number; level: 0 | 1 | 2; levelTo: number | null };
-export type Profile = { id: string; first_name: string; username: string | null; photo_url?: string | null; role: "reader" | "admin"; alphabet: "new" | "old" };
+export type Profile = { id: string; first_name: string; username: string | null; photo_url?: string | null; avatar_id?: "kuzatuvchi" | "tahlilchi" | "mutafakkir" | null; role: "reader" | "admin"; alphabet: "new" | "old" };
 
 const must = <T>(r: { data: T | null; error: { message: string } | null }): T => {
   if (r.error || r.data === null) throw new Error(r.error?.message ?? "no data");
@@ -57,10 +57,16 @@ export async function login(): Promise<{ ok: boolean; error?: string }> {
 }
 
 export const getProfile = async () => {
-  const full = await supabase.from("profiles").select("id, first_name, username, photo_url, role, alphabet").single();
+  const full = await supabase.from("profiles").select("id, first_name, username, photo_url, avatar_id, role, alphabet").single();
   if (!full.error && full.data) return full.data as Profile;
-  // photo_url ustuni (0007_profile_photo.sql) hali yaratilmagan bo‘lsa ham profil ishlashi uchun.
+  const photo = await supabase.from("profiles").select("id, first_name, username, photo_url, role, alphabet").single();
+  if (!photo.error && photo.data) return photo.data as Profile;
+  // Eski bazalarda photo_url yoki avatar_id migratsiyasi hali qo‘llanmagan bo‘lishi mumkin.
   return must(await supabase.from("profiles").select("id, first_name, username, role, alphabet").single()) as Profile;
+};
+export const setAvatarId = async (avatarId: NonNullable<Profile["avatar_id"]>) => {
+  const r = await supabase.from("profiles").update({ avatar_id: avatarId }).not("id", "is", null);
+  if (r.error) throw new Error(r.error.message);
 };
 export const setAlphabet = async (alphabet: "new" | "old") => {
   const r = await supabase.from("profiles").update({ alphabet }).not("id", "is", null);
