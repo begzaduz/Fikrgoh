@@ -44,7 +44,7 @@ function ThoughtItem({ t, onOpen }: { t: Thought; onOpen: () => void }) {
       <button className="flex min-h-0 flex-1 flex-col overflow-hidden px-6 pt-5 text-left" onClick={onOpen}>
         <span className="text-[12px] font-semibold text-clay">{catLabel(t.category, u, c)}{date && <span className="font-normal text-muted"> · {date}</span>}</span>
         <span className="mt-3 line-clamp-4 text-balance font-serif text-[26px] font-medium leading-[1.2]">{c(t.title)}</span>
-        <span className="mt-3 line-clamp-6 font-serif text-[16px] leading-[1.65] text-muted">{c(t.body).split("\n\n")[0]}</span>
+        <span className="mt-3 line-clamp-[10] font-serif text-[16px] leading-[1.65] text-muted">{c(t.body).split("\n\n")[0]}</span>
       </button>
       <div className="flex items-center px-3 pb-3 text-muted">
         <button className={`${act} ${t.liked ? "text-clay" : ""}`} aria-label={u("Yoqtirish")} aria-pressed={t.liked} onClick={() => react(t)}>
