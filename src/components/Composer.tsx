@@ -247,7 +247,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
                   <button className={chip(bookId === null)} aria-pressed={bookId === null} onClick={() => setBookId(null)}>{u("Mustaqil fikr")}</button>
                   {books.map((b) => <button key={b.id} className={chip(bookId === b.id)} aria-pressed={bookId === b.id} onClick={() => setBookId(b.id)}>{c(b.title)}</button>)}
                 </div>
-                {books.length === 0 && <p className="mt-1 text-[12px] text-muted">{u("Kitob qo‘shish uchun Kitoblar bo‘limiga o‘ting.")}</p>}
+                {books.length === 0 && <p className="mt-1 text-[12px] text-muted">{u("Kitob qo‘shish uchun Kutubxonaga o‘ting.")}</p>}
               </div>
             )}
 
