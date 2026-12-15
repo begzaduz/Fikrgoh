@@ -39,7 +39,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const [restored, setRestored] = useState(!!draft);
 
   const [kind, setKind] = useState<"thought" | "short">(edit?.kind ?? "thought");
-  const [format, setFormat] = useState<Format>((edit?.kind === "thought" ? edit.format : draft?.format) === "quick" ? "quick" : "article");
+  const format: Format = "article";
   const [blocks, setBlocks] = useState<ContentBlock[]>(
     edit?.kind === "thought" && edit.blocks?.length ? edit.blocks
       : edit?.kind === "thought" && edit.body ? [{ id: "legacy-body", type: "text", text: edit.body }]
@@ -98,7 +98,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const writtenBody = blocksToText(blocks);
   const words = writtenBody.trim() ? writtenBody.trim().split(/\s+/).length : 0;
   const minutes = Math.max(1, Math.ceil(words / 180));
-  const minChars = format === "quick" ? 10 : 20;
+  const minChars = 10;
   const contentOk = writtenBody.trim().length >= minChars;
   const valid = kind === "thought" ? title.trim().length >= 3 && contentOk : cardMode ? cardsOk(cv) : body.trim().length >= 5 || hasVideo;
   const validAll = valid && topic.trim().length >= 2 && (kind !== "thought" || !!bookId || !!cover);
@@ -212,20 +212,11 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
               </div>
             )}
 
-            {!edit && (
-              <div className="flex gap-2" role="group" aria-label={u("Turi")}>
-                <button className={chip(kind === "thought")} aria-pressed={kind === "thought"} onClick={() => setKind("thought")}>{u("Fikr")}</button>
-                <button className={chip(kind === "short")} aria-pressed={kind === "short"} onClick={() => setKind("short")}>Short</button>
-              </div>
-            )}
-
-            {kind === "thought" && (
-              <div className="flex gap-2 overflow-x-auto" role="group" aria-label={u("Fikr formati")}>
-                {([["quick", "Qisqa fikr"], ["article", "Maqola"]] as const).map(([f, label]) => (
-                  <button key={f} className={chip(format === f)} aria-pressed={format === f} onClick={() => setFormat(f)}>{u(label)}</button>
-                ))}
-              </div>
-            )}
+            <div className="flex gap-2 overflow-x-auto" role="group" aria-label={u("Kontent turi")}>
+              <button className={chip(kind === "thought")} aria-pressed={kind === "thought"} onClick={() => setKind("thought")}>{u("Matnli fikr")}</button>
+              <button className={chip(kind === "short" && !classic)} aria-pressed={kind === "short" && !classic} onClick={() => { setKind("short"); setClassic(false); }}>{u("Karta")}</button>
+              <button className={chip(kind === "short" && classic)} aria-pressed={kind === "short" && classic} onClick={() => { setKind("short"); setClassic(true); }}>{u("Video")}</button>
+            </div>
 
             {/* Mavzu */}
             <div>
