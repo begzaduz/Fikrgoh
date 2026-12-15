@@ -289,7 +289,7 @@ describe("Fikrnoma", () => {
     await waitFor(() => expect(screen.getByText("Töğri savol")).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByText("Qisqa")).toBeTruthy();                                   // short ham shu lentada
     expect(screen.queryByRole("button", { name: "Shorts" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Fikrlar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Bo[sş] sahifa/ })).toBeTruthy();
   });
 
   it("kirish ekrani: faqat logo (matn va tugmasiz), ma'lumot yuklangach o'zi ochiladi", async () => {

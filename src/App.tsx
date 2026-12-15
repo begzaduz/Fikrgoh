@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { BookOpen, Lightbulb, Plus, UserRound } from "lucide-react";
+import { BookOpen, House, Plus, UserRound } from "lucide-react";
 import { Composer } from "./components/Composer";
 import { Intro } from "./components/Intro";
 import { Wordmark } from "./components/Wordmark";
@@ -34,7 +34,7 @@ export default function App() {
       </div>
     );
   else {
-    const item = (id: Tab, aria: string, Icon: typeof Lightbulb, raw = false) => {
+    const item = (id: Tab, aria: string, Icon: typeof House, raw = false) => {
       const on = tab === id;
       const name = raw ? aria : u(aria);
       return (
@@ -73,7 +73,7 @@ export default function App() {
         )}
         <MotionConfig reducedMotion="user">
           <nav className="glass mx-3 mb-[calc(8px+env(safe-area-inset-bottom,0px))] mt-1 flex items-center justify-between rounded-full p-1.5">
-            {item("home", "Fikrlar", Lightbulb)}
+            {item("home", "Bosh sahifa", House)}
             {item("books", "Kitoblar", BookOpen)}
             {item("profile", "Profil", UserRound)}
           </nav>
