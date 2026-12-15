@@ -118,7 +118,7 @@ export function Books({ onOpen }: { onOpen: () => void }) {
   return (
     <section className="px-5 pb-10 pt-5">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-[28px]">{u("Kitoblar")}</h1>
+        <h1 className="font-display text-[28px]">{u("Kutubxona")}</h1>
         {canWrite && (
           <button onClick={() => setEditing("new")} aria-label={u("Yangi kitob")} className="glass flex h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold">
             <Plus size={17} /> {u("Yangi kitob")}
