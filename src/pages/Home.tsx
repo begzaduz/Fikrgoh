@@ -14,7 +14,7 @@ import { ShortCard } from "./Shorts";
 /** Oylar eski alifboda yoziladi, u() o‘giradi. */
 const MONTHS = ["yan", "fev", "mart", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
 const GAP = 14;        // kartalar orasidagi masofa (px)
-const CARD = 0.68;     // karta balandligi: lenta balandligining ulushi
+const CARD = 0.8;      // karta balandligi: lenta balandligining ulushi
 const SHRINK = 0.1;    // qo‘shni karta shuncha kichrayadi
 const FADE = 0.55;     // qo‘shni karta shuncha xiralashadi
 
