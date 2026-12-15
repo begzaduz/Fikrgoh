@@ -15,7 +15,7 @@ export type PublishInput =
 
 export type ComposerState =
   | null
-  | { mode: "new" }
+  | { mode: "new"; bookId?: number }
   | { mode: "edit"; kind: "thought"; id: number; category: api.Category; title: string; body: string; image_url?: string | null; format?: api.Thought["format"]; blocks?: ContentBlock[] | null; book_id?: number | null }
   | { mode: "edit"; kind: "short"; id: number; category: api.Category; quote: string; tone: api.Short["tone"]; video_url: string | null; cards?: string[] | null; header?: string | null; source_title?: string | null; source_author?: string | null; source_url?: string | null };
 

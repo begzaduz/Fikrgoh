@@ -8,7 +8,7 @@ import { useApp } from "../store";
 
 /** Kitoblar: har kitob bir necha fikrdan iborat. Ro‘yxat → kitob sahifasi → fikrni o‘qish (Bosh sahifadagi o‘quvchida ochiladi). */
 export function Books({ onOpen }: { onOpen: () => void }) {
-  const { books, pendingBook, clearBook, requestOpen, injectThought, canWrite, removeBook, u, c } = useApp();
+  const { books, pendingBook, clearBook, requestOpen, injectThought, canWrite, removeBook, setComposer, u, c } = useApp();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [kind, setKind] = useState<api.Book["kind"] | null>(null);
   const [editing, setEditing] = useState<api.Book | "new" | null>(null);
@@ -17,20 +17,20 @@ export function Books({ onOpen }: { onOpen: () => void }) {
 
   // Fikrdagi "Kitobga o‘tish" tugmasidan kelgan so‘rov.
   useEffect(() => {
-    if (pendingBook !== null) { setSelectedId(pendingBook); clearBook(); }
+    if (pendingBook !== null) { select(pendingBook); clearBook(); }
   }, [pendingBook, clearBook]);
 
   // Tanlangan kitobning fikrlari (o‘qish tartibida).
   useEffect(() => {
     if (selectedId === null) { setIdeas(null); return; }
     let live = true;
-    setIdeas(null);
     api.getFeed("", 0, "", selectedId).then((r) => live && setIdeas(r)).catch(() => live && setIdeas([]));
     return () => { live = false; };
-  }, [selectedId]);
+  }, [selectedId, books]); // fikr joylanganda books yangilanadi: ro‘yxat ham yangilansin
 
   const kinds = useMemo(() => [...new Set(books.map((b) => b.kind))], [books]);
   const shown = useMemo(() => (kind ? books.filter((b) => b.kind === kind) : books), [books, kind]);
+  const select = (id: number | null) => { setIdeas(null); setSelectedId(id); };
   const open = (t: api.Thought) => { injectThought(t); requestOpen(t.id); onOpen(); };
 
   const editor = editing && <BookEditor book={editing === "new" ? null : editing} onClose={() => setEditing(null)} />;
@@ -41,10 +41,10 @@ export function Books({ onOpen }: { onOpen: () => void }) {
     return (
       <article className="px-5 pb-10 pt-4">
         <div className="mb-6 flex items-center justify-between">
-          <button onClick={() => setSelectedId(null)} aria-label={u("Orqaga")} className="glass flex h-11 w-11 items-center justify-center rounded-full">
+          <button onClick={() => select(null)} aria-label={u("Orqaga")} className="glass flex h-11 w-11 items-center justify-center rounded-full">
             <ArrowLeft size={20} />
           </button>
-          {canWrite && <AdminMenu onEdit={() => setEditing(selected)} onDelete={() => { void removeBook(selected.id).then((ok) => ok && setSelectedId(null)); }} />}
+          {canWrite && <AdminMenu onEdit={() => setEditing(selected)} onDelete={() => { void removeBook(selected.id).then((ok) => ok && select(null)); }} />}
         </div>
 
         <div className="mx-auto flex w-full max-w-[340px] flex-col items-center text-center">
@@ -80,6 +80,12 @@ export function Books({ onOpen }: { onOpen: () => void }) {
 
         <section className="mt-8">
           <h2 className="font-display text-[22px]">{u("Kitobdagi fikrlar")}</h2>
+          {canWrite && (
+            <button onClick={() => setComposer({ mode: "new", bookId: selected.id })}
+              className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-clay text-[15px] font-semibold text-clay">
+              <Plus size={18} /> {u("Fikr yozish")}
+            </button>
+          )}
           {ideas === null && <div className="glass mt-3 h-[72px] animate-pulse rounded-[22px]" />}
           {ideas?.length === 0 && <p className="glass mt-3 rounded-[22px] p-4 text-[14px] text-muted">{u("Bu kitobga hali fikr qo‘shilmagan.")}</p>}
           {!!ideas?.length && (
@@ -130,7 +136,7 @@ export function Books({ onOpen }: { onOpen: () => void }) {
       {shown.length > 0 ? (
         <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-6">
           {shown.map((b) => (
-            <button key={b.id} onClick={() => setSelectedId(b.id)} className="block w-full text-left">
+            <button key={b.id} onClick={() => select(b.id)} className="block w-full text-left">
               <CoverArt url={b.cover_url} />
               <span className="mt-2.5 line-clamp-2 text-[13px] font-semibold leading-snug">{c(b.title)}</span>
               <span className="mt-0.5 block truncate text-[11px] text-muted">{b.author ? c(b.author) : `${b.ideas} ${u("ta fikr")}`}</span>

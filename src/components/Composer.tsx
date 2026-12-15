@@ -33,7 +33,9 @@ const saveDraft = (d: Draft | null) => {
 export function Composer({ state, onClose }: { state: Exclude<ComposerState, null>; onClose: () => void }) {
   const { publish, u, c, thoughts, books } = useApp();
   const edit = state.mode === "edit" ? state : null;
-  const draft = useMemo(() => (edit ? null : loadDraft()), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Kitob sahifasidan ochilganda: kitob tanlangan, umumiy qoralamaga tegilmaydi.
+  const forBook = state.mode === "new" ? state.bookId ?? null : null;
+  const draft = useMemo(() => (edit || forBook ? null : loadDraft()), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [restored, setRestored] = useState(!!draft);
 
   const [kind, setKind] = useState<"thought" | "short">(edit?.kind ?? "thought");
@@ -43,8 +45,8 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
       : edit?.kind === "thought" && edit.body ? [{ id: "legacy-body", type: "text", text: edit.body }]
       : draft?.blocks.length ? draft.blocks : [newBlock("text")],
   );
-  const [topic, setTopic] = useState(edit?.category ?? draft?.topic ?? "");
-  const [bookId, setBookId] = useState<number | null>(edit?.kind === "thought" ? edit.book_id ?? null : null);
+  const [topic, setTopic] = useState(edit?.category ?? draft?.topic ?? (forBook ? "fikr" : ""));
+  const [bookId, setBookId] = useState<number | null>(edit?.kind === "thought" ? edit.book_id ?? null : forBook);
   const book = books.find((b) => b.id === bookId) ?? null;
   const [tone, setTone] = useState<Short["tone"]>(edit?.kind === "short" ? edit.tone : "sand");
   const [title, setTitle] = useState(edit?.kind === "thought" ? edit.title : draft?.title ?? "");
@@ -99,10 +101,10 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
   const minChars = format === "quick" ? 10 : 20;
   const contentOk = writtenBody.trim().length >= minChars;
   const valid = kind === "thought" ? title.trim().length >= 3 && contentOk : cardMode ? cardsOk(cv) : body.trim().length >= 5 || hasVideo;
-  const validAll = valid && topic.trim().length >= 2 && (kind !== "thought" || !!cover);
+  const validAll = valid && topic.trim().length >= 2 && (kind !== "thought" || !!bookId || !!cover);
   const missing = [
     topic.trim().length < 2 && "mavzu",
-    kind === "thought" && !cover && "muqova",
+    kind === "thought" && !bookId && !cover && "muqova",
     kind === "thought" && title.trim().length < 3 && "sarlavha",
     (kind === "thought" ? !contentOk : !valid) && "matn",
   ].filter(Boolean) as string[];
@@ -110,7 +112,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
 
   // ---- Qoralama: faqat yangi fikr uchun (rasm faylini saqlab bo‘lmaydi) ----
   useEffect(() => {
-    if (edit || kind !== "thought") return;
+    if (edit || forBook || kind !== "thought") return;
     const t = window.setTimeout(() => {
       const empty = !title.trim() && !topic.trim() && !writtenBody.trim();
       saveDraft(empty ? null : { format, topic, title, blocks });
@@ -169,7 +171,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
     );
     setBusy(false);
     setProgress(null);
-    if (ok) { if (!edit) saveDraft(null); onClose(); }
+    if (ok) { if (!edit && !forBook) saveDraft(null); onClose(); }
   };
 
   // ---- Ko‘rib chiqish uchun vaqtinchalik fikr ----
@@ -264,7 +266,7 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
                   </div>
                 ) : (
                   <button className="flex min-h-[72px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-muted" onClick={() => imgPicker.current?.click()}>
-                    <ImagePlus size={18} /> {u("Muqova tanlash")} · <span className="font-normal">2:3, {u("majburiy")}</span>
+                    <ImagePlus size={18} /> {u("Muqova tanlash")} · <span className="font-normal">2:3, {u(bookId ? "ixtiyoriy" : "majburiy")}</span>
                   </button>
                 )}
                 {imgError && <p role="alert" className="mt-1 text-[13px] text-clay">{u(imgError)}</p>}
