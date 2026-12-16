@@ -209,48 +209,33 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
               </div>
             )}
 
-            <div className="flex gap-2 overflow-x-auto" role="group" aria-label={u("Kontent turi")}>
-              <button className={chip(kind === "thought")} aria-pressed={kind === "thought"} onClick={() => setKind("thought")}>{u("Matnli fikr")}</button>
-              <button className={chip(kind === "short" && !classic)} aria-pressed={kind === "short" && !classic} onClick={() => { setKind("short"); setClassic(false); }}>{u("Karta")}</button>
-              <button className={chip(kind === "short" && classic)} aria-pressed={kind === "short" && classic} onClick={() => { setKind("short"); setClassic(true); }}>{u("Video")}</button>
-            </div>
-
-            {/* Mavzu — faqat qo‘lda kiritiladi */}
             <div>
-              <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu")} className={field} />
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label={u("Kontent turi")}>
+                {([
+                  ["Fikr", "Sarlavha va matn", kind === "thought", () => { setKind("thought"); }],
+                  ["Karta", "Qisqa kartalar", kind === "short" && !classic, () => { setKind("short"); setClassic(false); }],
+                  ["Video", "Video yoki qisqa matn", kind === "short" && classic, () => { setKind("short"); setClassic(true); }],
+                ] as const).map(([name, hint, on, pickKind]) => (
+                  <button key={name} type="button" aria-label={u(name)} aria-pressed={on} disabled={!!edit} onClick={pickKind}
+                    className={`min-h-[64px] rounded-2xl border p-2 text-left ${on ? "border-clay bg-clay text-onclay" : "border-line text-muted disabled:opacity-40"}`}>
+                    <span className="block text-[14px] font-bold">{u(name)}</span>
+                    <span className="mt-0.5 block text-[11px] leading-tight opacity-80">{u(hint)}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Kitob (ixtiyoriy): fikr qaysi kitobga tegishli */}
+            {/* Qayerga: lentaga yoki kitob ichiga */}
             {kind === "thought" && (
               <div>
-                <p className="mb-2 text-[12px] font-semibold text-muted">{u("Kitob (ixtiyoriy)")}</p>
-                <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={u("Kitob")}>
-                  <button className={chip(bookId === null)} aria-pressed={bookId === null} onClick={() => setBookId(null)}>{u("Mustaqil fikr")}</button>
-                  {books.map((b) => <button key={b.id} className={chip(bookId === b.id)} aria-pressed={bookId === b.id} onClick={() => setBookId(b.id)}>{c(b.title)}</button>)}
-                </div>
-                {books.length === 0 && <p className="mt-1 text-[12px] text-muted">{u("Kitob qo‘shish uchun Kutubxonaga o‘ting.")}</p>}
-              </div>
-            )}
-
-            {/* Muqova (majburiy) */}
-            {kind === "thought" && (
-              <div>
-                <input ref={imgPicker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={u("Rasm tanlash")}
-                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} />
-                {cover ? (
-                  <div className="relative mx-auto w-40 overflow-hidden rounded-2xl">
-                    <img src={cover} alt="" className="aspect-[2/3] w-full object-cover" />
-                    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/70 to-transparent p-2">
-                      <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => imgPicker.current?.click()}>{u("Rasmni almashtirish")}</button>
-                      <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => { setImgFile(null); setImage(null); }}>{u("Olib tashlash")}</button>
-                    </div>
-                  </div>
-                ) : (
-                  <button className="flex min-h-[72px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-muted" onClick={() => imgPicker.current?.click()}>
-                    <ImagePlus size={18} /> {u("Muqova tanlash")} · <span className="font-normal">2:3, {u(bookId ? "ixtiyoriy" : "majburiy")}</span>
-                  </button>
-                )}
-                {imgError && <p role="alert" className="mt-1 text-[13px] text-clay">{u(imgError)}</p>}
+                <label htmlFor="fg-where" className="mb-1.5 block text-[12px] font-semibold text-muted">{u("Qayerga joylanadi")}</label>
+                <select id="fg-where" className={field} value={bookId ?? ""} onChange={(e) => { const id = Number(e.target.value) || null; setBookId(id); if (id && !topic.trim()) setTopic("fikr"); }}>
+                  <option value="">{u("Asosiy lentaga")}</option>
+                  {books.map((b) => <option key={b.id} value={b.id}>{u("Kitob")}: {c(b.title)}</option>)}
+                </select>
+                <p className="mt-1.5 text-[12px] text-muted">
+                  {bookId ? u("Kitob sahifasiga tushadi. Lentada ham chiqishi uchun kitob sahifasida ⭐ ni bosing.") : books.length ? u("Kitob fikri yozish uchun shu yerdan kitobni tanlang.") : u("Kitob fikri yozish uchun avval Kutubxonada kitob qo‘shing.")}
+                </p>
               </div>
             )}
 
@@ -301,6 +286,33 @@ export function Composer({ state, onClose }: { state: Exclude<ComposerState, nul
                   </div>
                 )}
               </>
+            )}
+
+            {/* Mavzu — faqat qo‘lda kiritiladi */}
+            <div>
+              <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={30} aria-label={u("Mavzu")} placeholder={u("Mavzu")} className={field} />
+            </div>
+
+            {/* Muqova (majburiy) */}
+            {kind === "thought" && (
+              <div>
+                <input ref={imgPicker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={u("Rasm tanlash")}
+                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} />
+                {cover ? (
+                  <div className="relative mx-auto w-40 overflow-hidden rounded-2xl">
+                    <img src={cover} alt="" className="aspect-[2/3] w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/70 to-transparent p-2">
+                      <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => imgPicker.current?.click()}>{u("Rasmni almashtirish")}</button>
+                      <button className="min-h-[36px] rounded-full bg-black/45 px-3 text-[12px] font-semibold text-white" onClick={() => { setImgFile(null); setImage(null); }}>{u("Olib tashlash")}</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="flex min-h-[72px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-muted" onClick={() => imgPicker.current?.click()}>
+                    <ImagePlus size={18} /> {u("Muqova tanlash")} · <span className="font-normal">2:3, {u(bookId ? "ixtiyoriy" : "majburiy")}</span>
+                  </button>
+                )}
+                {imgError && <p role="alert" className="mt-1 text-[13px] text-clay">{u(imgError)}</p>}
+              </div>
             )}
 
             {!edit && (
