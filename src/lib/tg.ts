@@ -2,6 +2,8 @@ type WebApp = {
   initData: string;
   ready: () => void;
   expand: () => void;
+  disableVerticalSwipes?: () => void;
+  enableVerticalSwipes?: () => void;
   openTelegramLink?: (url: string) => void;
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;

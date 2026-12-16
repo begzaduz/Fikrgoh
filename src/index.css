@@ -23,6 +23,9 @@
 }
 :root[data-theme="dark"], [data-theme="dark"] { color-scheme: dark; }
 html, body, #root { height: 100%; margin: 0; }
+/* Sahifaning o‘zi surilmaydi: aylantirish faqat ichki ro‘yxatlarda. */
+html, body { overflow: hidden; overscroll-behavior: none; }
+#root { overflow: hidden; }
 body { background: var(--bg); background-attachment: fixed; background-color: var(--paper); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: .13; background-image: var(--grain); background-size: 180px 180px; mix-blend-mode: soft-light; }
 .fg-intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .24; background-image: var(--grain); background-size: 150px 150px; mix-blend-mode: soft-light; }

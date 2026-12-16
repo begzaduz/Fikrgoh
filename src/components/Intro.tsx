@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { tg } from "../lib/tg";
 import { LOGO_MAIN, LOGO_STAR } from "./Wordmark";
 
 const EXIT_MS = 460;
@@ -18,6 +19,13 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
   const reduce = useReducedMotion();
   const [out, setOut] = useState(false);
 
+  // Intro paytida barmoq bilan surish ilovani qimirlatmaydi (Telegram 7.7+).
+  useEffect(() => {
+    const w = tg();
+    w?.disableVerticalSwipes?.();
+    return () => w?.enableVerticalSwipes?.();
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     const t = window.setTimeout(() => setOut(true), reduce ? 80 : 2400);
@@ -33,7 +41,7 @@ export function Intro({ ready, onOpen, onEnter }: { ready: boolean; onOpen: () =
 
   return (
     <motion.div
-      className="fg-intro fixed inset-0 z-[80] grid place-items-center overflow-hidden"
+      className="fg-intro touch-none fixed inset-0 z-[80] grid place-items-center overflow-hidden"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.32, ease: "easeOut" }}
       data-intro=""
